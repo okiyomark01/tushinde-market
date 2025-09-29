@@ -1,4 +1,3 @@
-
 import React, { useMemo } from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
@@ -41,7 +40,7 @@ const AdminVendorDetailPage: React.FC = () => {
     const handleUpdateStatus = (status: VendorStatus) => {
         updateVendorStatus(vendor.id, status);
     };
-    
+
     const getStatusChipClass = (status: VendorStatus) => {
         switch (status) {
             case VendorStatus.APPROVED: return 'bg-green-100 text-green-800';
@@ -53,7 +52,7 @@ const AdminVendorDetailPage: React.FC = () => {
 
     return (
         <div className="space-y-8 animate-fade-in">
-             <div className="mb-6">
+            <div className="mb-6">
                 <Link to="/admin" className="text-primary hover:text-primary-hover font-medium flex items-center transition-colors group">
                     <span className="mr-2 transform group-hover:-translate-x-1 transition-transform duration-200">{ICONS.arrowLeft}</span>
                     Back to Admin Dashboard
@@ -62,15 +61,15 @@ const AdminVendorDetailPage: React.FC = () => {
             {/* Vendor Details Card */}
             <div className="bg-white p-6 rounded-lg shadow-md">
                 <div className="flex flex-col sm:flex-row justify-between sm:items-start gap-4">
-                    <div className="flex items-center">
-                         <img src={vendor.logo} alt={`${vendor.businessName} logo`} className="w-20 h-20 object-cover rounded-full mr-6" />
-                         <div>
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center">
+                        <img src={vendor.logo} alt={`${vendor.businessName} logo`} className="w-20 h-20 object-cover rounded-full mr-6 mb-4 sm:mb-0 flex-shrink-0" />
+                        <div>
                             <h1 className="text-3xl font-bold text-dark-gray">{vendor.businessName}</h1>
                             <p className="text-medium-gray">{vendor.email}</p>
-                            <p className="text-sm text-gray-600 mt-2">{vendor.description}</p>
-                         </div>
+                            <p className="text-sm text-gray-600 mt-2 max-w-lg">{vendor.description}</p>
+                        </div>
                     </div>
-                    <div className="flex-shrink-0 space-y-2 text-left sm:text-right">
+                    <div className="flex-shrink-0 space-y-2 text-left sm:text-right w-full sm:w-auto">
                         <div className="flex items-center justify-start sm:justify-end gap-2">
                             <span className="font-semibold">Status:</span>
                             <span className={`px-3 py-1 inline-flex text-sm leading-5 font-semibold rounded-full capitalize ${getStatusChipClass(vendor.status)}`}>
@@ -94,52 +93,52 @@ const AdminVendorDetailPage: React.FC = () => {
             </div>
 
             {/* Vendor Products & Reviews */}
-            <div className="bg-white p-6 rounded-lg shadow-md">
-                <h2 className="text-2xl font-bold text-dark-gray mb-4 border-b pb-2">Products & Reviews</h2>
+            <div className="bg-white rounded-lg shadow-md overflow-hidden">
+                <h2 className="text-2xl font-bold text-dark-gray mb-4 border-b pb-2 p-6">Products & Reviews</h2>
                 {productsWithReviews.length > 0 ? (
                     <div className="overflow-x-auto">
-                        <table className="min-w-full divide-y divide-gray-200">
-                             <thead className="bg-gray-50">
-                                <tr>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Avg. Rating</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Stock</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Price</th>
-                                </tr>
+                        <table className="min-w-full divide-y divide-gray-200 responsive-table">
+                            <thead className="bg-gray-50">
+                            <tr>
+                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product</th>
+                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Avg. Rating</th>
+                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Stock</th>
+                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Price</th>
+                            </tr>
                             </thead>
-                             <tbody className="bg-white divide-y divide-gray-200">
-                                {productsWithReviews.map(product => (
-                                    <tr key={product.id}>
-                                        <td className="px-6 py-4 whitespace-nowrap">
-                                            <div className="flex items-center">
-                                                <div className="flex-shrink-0 h-10 w-10">
-                                                    <img className="h-10 w-10 rounded-md object-cover" src={product.images[0]} alt={product.title} />
-                                                </div>
-                                                <div className="ml-4">
-                                                    <Link to={`/product/${product.id}`} className="text-sm font-medium text-primary hover:underline">{product.title}</Link>
-                                                    <div className="text-sm text-gray-500">{product.category}</div>
-                                                </div>
+                            <tbody className="bg-white divide-y divide-gray-200 md:divide-y-0">
+                            {productsWithReviews.map(product => (
+                                <tr key={product.id}>
+                                    <td data-label="Product" className="px-6 py-4 whitespace-nowrap">
+                                        <div className="flex items-center">
+                                            <div className="flex-shrink-0 h-10 w-10">
+                                                <img className="h-10 w-10 rounded-md object-cover" src={product.images[0]} alt={product.title} />
                                             </div>
-                                        </td>
-                                        <td className="px-6 py-4 whitespace-nowrap">
-                                            {product.reviewCount > 0 ? (
-                                                <div className="flex items-center">
-                                                    <StarRating rating={product.averageRating} />
-                                                    <span className="ml-2 text-sm text-gray-600">({product.reviewCount})</span>
-                                                </div>
-                                            ) : (
-                                                <span className="text-sm text-gray-500">No reviews</span>
-                                            )}
-                                        </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{product.stock}</td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">Ksh {product.price.toFixed(2)}</td>
-                                    </tr>
-                                ))}
-                             </tbody>
+                                            <div className="ml-4">
+                                                <Link to={`/product/${product.id}`} className="text-sm font-medium text-primary hover:underline">{product.title}</Link>
+                                                <div className="text-sm text-gray-500">{product.category}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td data-label="Avg. Rating" className="px-6 py-4 whitespace-nowrap">
+                                        {product.reviewCount > 0 ? (
+                                            <div className="flex items-center">
+                                                <StarRating rating={product.averageRating} />
+                                                <span className="ml-2 text-sm text-gray-600">({product.reviewCount})</span>
+                                            </div>
+                                        ) : (
+                                            <span className="text-sm text-gray-500">No reviews</span>
+                                        )}
+                                    </td>
+                                    <td data-label="Stock" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{product.stock}</td>
+                                    <td data-label="Price" className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">Ksh {product.price.toFixed(2)}</td>
+                                </tr>
+                            ))}
+                            </tbody>
                         </table>
                     </div>
                 ) : (
-                    <p className="text-gray-500">This vendor has not listed any products yet.</p>
+                    <p className="text-gray-500 px-6 pb-6">This vendor has not listed any products yet.</p>
                 )}
             </div>
         </div>
