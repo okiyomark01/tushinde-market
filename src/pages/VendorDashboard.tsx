@@ -1,0 +1,374 @@
+
+import React, { useState, useMemo, useEffect } from 'react';
+import { Navigate } from 'react-router-dom';
+import { useAuth } from '../hooks/useAuth';
+import { useData } from '../hooks/useData';
+import {type Product, type Order, type Vendor, OrderStatus, VendorStatus } from '../types';
+import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, Legend, CartesianGrid } from 'recharts';
+import ProductFormModal from '../components/ProductFormModal';
+import { useToaster } from '../hooks/useToaster';
+import { ICONS } from '../constants';
+import Spinner from '../components/Spinner';
+
+const fileToBase64 = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = error => reject(error);
+    });
+};
+
+const VendorDashboard: React.FC = () => {
+  const { isVendor, currentUser, isAuthenticated, updateCurrentUser } = useAuth();
+  const { getProductsByVendorId, orders, addProduct, updateProduct, deleteProduct, updateUser } = useData();
+  const [activeTab, setActiveTab] = useState('dashboard');
+  const [isProductModalOpen, setIsProductModalOpen] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const { addToast } = useToaster();
+  
+  const vendor = currentUser as Vendor;
+  
+  const [profileData, setProfileData] = useState({
+    businessName: vendor?.businessName || '',
+    description: vendor?.description || '',
+    logo: vendor?.logo || '',
+  });
+  const [isSavingProfile, setIsSavingProfile] = useState(false);
+
+  useEffect(() => {
+    if (vendor) {
+        setProfileData({
+            businessName: vendor.businessName,
+            description: vendor.description,
+            logo: vendor.logo,
+        });
+    }
+  }, [currentUser]);
+
+
+  const vendorProducts = useMemo(() => {
+    if (!vendor) return [];
+    return getProductsByVendorId(vendor.id);
+  }, [vendor, getProductsByVendorId]);
+
+  const vendorOrders = useMemo(() => {
+    if (!vendor) return [];
+    return orders.filter(order => order.vendorIds.includes(vendor.id)).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  }, [vendor, orders]);
+  
+  const salesData = useMemo(() => {
+    const monthlySales: { [key: string]: number } = {};
+    vendorOrders.forEach(order => {
+        if (order.status === OrderStatus.COMPLETED) {
+            const month = order.createdAt.toLocaleString('default', { month: 'short' });
+            const vendorItemsTotal = order.items
+                .filter(item => vendorProducts.some(p => p.id === item.productId))
+                .reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            monthlySales[month] = (monthlySales[month] || 0) + vendorItemsTotal;
+        }
+    });
+    return Object.entries(monthlySales).map(([name, sales]) => ({ name, sales: sales }));
+  }, [vendorOrders, vendorProducts]);
+
+  const handleOpenAddModal = () => {
+    setEditingProduct(null);
+    setIsProductModalOpen(true);
+  };
+  
+  const handleOpenEditModal = (product: Product) => {
+    setEditingProduct(product);
+    setIsProductModalOpen(true);
+  };
+
+  const handleProductSubmit = (formData: Omit<Product, 'id' | 'vendorId'>) => {
+    if (editingProduct) {
+        updateProduct({
+            ...editingProduct,
+            ...formData,
+        });
+        addToast('Product updated successfully!', 'success');
+    } else {
+        addProduct({
+            ...formData,
+            vendorId: vendor.id,
+        });
+        addToast('Product added successfully!', 'success');
+    }
+    setIsProductModalOpen(false);
+    setEditingProduct(null);
+  };
+  
+  const handleProfileDataChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target;
+    setProfileData(prev => ({ ...prev, [name]: value }));
+  };
+
+  const handleLogoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      try {
+        const base64 = await fileToBase64(file);
+        setProfileData(prev => ({ ...prev, logo: base64 }));
+      } catch (error) {
+        console.error("Error converting file to base64", error);
+        addToast("Could not upload image, please try another one.", "error");
+      }
+    }
+  };
+
+  const handleProfileUpdate = (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSavingProfile(true);
+
+    const updatedData = {
+        businessName: profileData.businessName,
+        description: profileData.description,
+        logo: profileData.logo,
+    };
+    
+    // Simulate API call
+    setTimeout(() => {
+        updateUser(vendor.id, updatedData);
+        updateCurrentUser(updatedData);
+        setIsSavingProfile(false);
+        addToast('Profile updated successfully!', 'success');
+    }, 1000);
+  };
+
+
+  if (!isAuthenticated || !isVendor) {
+    return <Navigate to="/" />;
+  }
+  
+  const tabTitles: { [key: string]: string } = {
+      dashboard: 'Dashboard Overview',
+      products: 'Product Management',
+      orders: 'Order History',
+      profile: 'My Profile',
+  };
+
+  const SidebarLink: React.FC<{tabName: string; label: string; icon: React.ReactNode;}> = ({ tabName, label, icon }) => (
+      <button
+          onClick={() => setActiveTab(tabName)}
+          className={`w-full flex items-center space-x-3 px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 ${
+              activeTab === tabName ? 'bg-primary text-white shadow' : 'text-gray-600 hover:bg-gray-100 hover:text-dark-gray'
+          }`}
+      >
+          {icon}
+          <span>{label}</span>
+      </button>
+  );
+
+  const StatCard: React.FC<{title: string; value: string | number; icon: React.ReactElement<React.SVGProps<SVGSVGElement>>; color: string;}> = ({ title, value, icon, color }) => (
+    <div className="bg-white p-6 rounded-lg shadow-md flex items-center space-x-4 transition-transform hover:scale-105">
+        <div className={`rounded-full p-3 ${color}`}>
+            {React.cloneElement(icon, { className: "h-6 w-6 text-white" })}
+        </div>
+        <div>
+            <p className="text-sm text-gray-500 font-medium">{title}</p>
+            <p className="text-3xl font-bold text-dark-gray">{value}</p>
+        </div>
+    </div>
+  );
+
+  if (vendor.status !== VendorStatus.APPROVED) {
+      const statusInfo = {
+          [VendorStatus.PENDING]: {
+              color: 'yellow',
+              message: "Your account is pending approval. You will have access to the dashboard once an administrator reviews your application."
+          },
+          [VendorStatus.SUSPENDED]: {
+              color: 'red',
+              message: "Your account has been suspended. Please contact support for more information."
+          }
+      }
+      const currentStatus = statusInfo[vendor.status];
+      return (
+          <div className={`bg-${currentStatus.color}-50 border-l-4 border-${currentStatus.color}-400 p-6 rounded-lg shadow-md max-w-2xl mx-auto animate-fade-in`}>
+              <div className="flex">
+                  <div className={`flex-shrink-0 text-${currentStatus.color}-400`}>
+                      {React.cloneElement(ICONS.warning, {className: "h-6 w-6"})}
+                  </div>
+                  <div className="ml-3">
+                      <h3 className={`text-lg font-bold text-${currentStatus.color}-800`}>Account Status: <span className="capitalize">{vendor.status}</span></h3>
+                      <div className={`mt-2 text-sm text-${currentStatus.color}-700`}>
+                          <p>{currentStatus.message}</p>
+                      </div>
+                  </div>
+              </div>
+          </div>
+      );
+  }
+
+  const renderContent = () => {
+    switch (activeTab) {
+      case 'dashboard':
+        return (
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <StatCard title="Total Products" value={vendorProducts.length} icon={ICONS.package} color="bg-purple-500" />
+                <StatCard title="Active Orders" value={vendorOrders.filter(o => o.status === OrderStatus.PENDING || o.status === OrderStatus.SHIPPED).length} icon={ICONS.shoppingCart} color="bg-yellow-500" />
+                <StatCard title="Total Revenue" value={`Ksh ${salesData.reduce((acc, s) => acc + s.sales, 0).toFixed(2)}`} icon={ICONS.revenue} color="bg-green-500" />
+            </div>
+            <div className="bg-white p-6 rounded-lg shadow-md">
+                <h3 className="font-bold text-lg mb-4">Monthly Sales (Completed Orders)</h3>
+                <ResponsiveContainer width="100%" height={300}>
+                    <LineChart data={salesData} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
+                        <CartesianGrid strokeDasharray="3 3" />
+                        <XAxis dataKey="name" stroke="#9ca3af" fontSize={12}/>
+                        <YAxis stroke="#9ca3af" fontSize={12} />
+                        <Tooltip formatter={(value: number) => `Ksh ${value.toFixed(2)}`} />
+                        <Legend />
+                        <Line type="monotone" dataKey="sales" stroke="#4f46e5" strokeWidth={2} activeDot={{ r: 8 }} />
+                    </LineChart>
+                </ResponsiveContainer>
+            </div>
+          </div>
+        );
+      case 'products':
+        return (
+          <div className="bg-white p-6 rounded-lg shadow-md">
+             <div className="flex justify-end mb-4">
+                <button onClick={handleOpenAddModal} className="bg-primary hover:bg-primary-hover text-white font-bold py-2 px-4 rounded-lg flex items-center gap-2 transition-colors">
+                    {ICONS.plus}
+                    <span>Add New Product</span>
+                </button>
+             </div>
+             <div className="overflow-x-auto">
+                <table className="min-w-full divide-y divide-gray-200">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Product</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Price</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Stock</th>
+                      <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="bg-white divide-y divide-gray-200">
+                    {vendorProducts.map((product: Product) => (
+                      <tr key={product.id} className="hover:bg-gray-50">
+                        <td className="px-6 py-4 whitespace-nowrap">
+                             <div className="flex items-center">
+                                <img src={product.images[0]} alt={product.title} className="w-12 h-12 object-cover rounded-md"/>
+                                <div className="ml-4">
+                                    <p className="font-medium text-dark-gray">{product.title}</p>
+                                    <p className="text-sm text-gray-500">{product.category}</p>
+                                </div>
+                             </div>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap">Ksh {product.price.toFixed(2)}</td>
+                        <td className="px-6 py-4 whitespace-nowrap">{product.stock}</td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-center">
+                          <div className="flex justify-center items-center space-x-2">
+                            <button onClick={() => handleOpenEditModal(product)} className="text-indigo-600 hover:text-indigo-900 p-2 hover:bg-gray-100 rounded-full" title="Edit Product">
+                                {ICONS.edit}
+                            </button>
+                            <button onClick={() => deleteProduct(product.id)} className="text-red-600 hover:text-red-900 p-2 hover:bg-gray-100 rounded-full" title="Delete Product">
+                                {ICONS.trash}
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+            </div>
+          </div>
+        );
+      case 'orders':
+         return (
+          <div className="bg-white p-6 rounded-lg shadow-md">
+            <div className="overflow-x-auto">
+                <table className="min-w-full divide-y divide-gray-200">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Order ID</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Total</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="bg-white divide-y divide-gray-200">
+                    {vendorOrders.map((order: Order) => (
+                      <tr key={order.id} className="hover:bg-gray-50">
+                        <td className="px-6 py-4 whitespace-nowrap font-mono text-sm">{order.id.substring(0, 12)}...</td>
+                        <td className="px-6 py-4 whitespace-nowrap">{order.createdAt.toLocaleDateString()}</td>
+                        <td className="px-6 py-4 whitespace-nowrap">Ksh {order.total.toFixed(2)}</td>
+                        <td className="px-6 py-4 whitespace-nowrap"><span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full capitalize ${order.status === OrderStatus.COMPLETED ? 'bg-green-100 text-green-800' : order.status === OrderStatus.PENDING ? 'bg-yellow-100 text-yellow-800' : order.status === OrderStatus.SHIPPED ? 'bg-blue-100 text-blue-800' : 'bg-red-100 text-red-800'}`}>{order.status}</span></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+            </div>
+          </div>
+        );
+        case 'profile':
+            return (
+                <div className="bg-white p-6 rounded-lg shadow-md max-w-2xl mx-auto">
+                    <form onSubmit={handleProfileUpdate} className="space-y-6">
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-2">Business Logo</label>
+                            <div className="flex items-center gap-4">
+                                <img src={profileData.logo} alt="Logo Preview" className="h-24 w-24 object-cover rounded-lg bg-gray-100" />
+                                <input type="file" accept="image/*" onChange={handleLogoChange} id="logo-upload" className="hidden" />
+                                <label htmlFor="logo-upload" className="cursor-pointer bg-white py-2 px-3 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50">
+                                    Change Logo
+                                </label>
+                            </div>
+                        </div>
+                        <div>
+                            <label htmlFor="businessName" className="block text-sm font-medium text-gray-700">Business Name</label>
+                            <input type="text" id="businessName" name="businessName" value={profileData.businessName} onChange={handleProfileDataChange} required className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary focus:border-primary text-gray-900 bg-white" />
+                        </div>
+                        <div>
+                            <label htmlFor="description" className="block text-sm font-medium text-gray-700">Business Description</label>
+                            <textarea id="description" name="description" value={profileData.description} onChange={handleProfileDataChange} required rows={4} className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary focus:border-primary text-gray-900 bg-white" />
+                        </div>
+                        <div className="flex justify-end pt-2">
+                            <button type="submit" disabled={isSavingProfile} className="bg-primary hover:bg-primary-hover text-white font-bold py-2 px-6 rounded-lg flex items-center gap-2 transition-colors disabled:bg-gray-400">
+                                {isSavingProfile ? <><Spinner size="sm" color="border-white" /> Saving...</> : 'Save Changes'}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            );
+      default:
+        return <div>Select a tab</div>;
+    }
+  };
+
+  return (
+    <div className="flex flex-col md:flex-row gap-6 min-h-[calc(100vh-150px)] animate-fade-in">
+      <aside className="w-full md:w-60 bg-white p-4 shadow-md rounded-lg flex-shrink-0">
+          <div className="flex items-center gap-3 mb-4 border-b pb-3">
+              <img src={vendor.logo} alt="" className="w-12 h-12 rounded-full object-cover" />
+              <div>
+                  <h2 className="text-md font-bold text-dark-gray leading-tight">{vendor.businessName}</h2>
+                  <p className="text-xs text-gray-500">Vendor Panel</p>
+              </div>
+          </div>
+          <nav className="space-y-2">
+              <SidebarLink tabName="dashboard" label="Dashboard" icon={ICONS.dashboard} />
+              <SidebarLink tabName="products" label="Manage Products" icon={ICONS.package} />
+              <SidebarLink tabName="orders" label="View Orders" icon={ICONS.shoppingCart} />
+              <SidebarLink tabName="profile" label="My Profile" icon={ICONS.profile} />
+          </nav>
+      </aside>
+
+      <main className="flex-1">
+          <h1 className="text-3xl font-bold text-dark-gray mb-6">{tabTitles[activeTab]}</h1>
+          {renderContent()}
+      </main>
+
+      <ProductFormModal
+        isOpen={isProductModalOpen}
+        onClose={() => setIsProductModalOpen(false)}
+        productToEdit={editingProduct}
+        onSubmit={handleProductSubmit}
+      />
+    </div>
+  );
+};
+
+export default VendorDashboard;
