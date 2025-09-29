@@ -12,6 +12,7 @@ const AdminDashboard: React.FC = () => {
     const { isAdmin, isAuthenticated } = useAuth();
     const { vendors, users, products, orders, reviews, getVendorById, toggleProductFeaturedStatus } = useData();
     const [activeTab, setActiveTab] = useState('dashboard');
+    const [isMenuOpen, setIsMenuOpen] = useState(false);
     const { addToast } = useToaster();
 
     const COLORS = ['#10b981', '#f59e0b', '#ef4444', '#3b82f6'];
@@ -74,7 +75,10 @@ const AdminDashboard: React.FC = () => {
 
     const SidebarLink: React.FC<{tabName: string; label: string; icon: React.ReactNode;}> = ({ tabName, label, icon }) => (
         <button
-            onClick={() => setActiveTab(tabName)}
+            onClick={() => {
+                setActiveTab(tabName);
+                setIsMenuOpen(false);
+            }}
             className={`w-full flex items-center space-x-3 px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 ${
                 activeTab === tabName ? 'bg-primary text-white shadow' : 'text-gray-600 hover:bg-gray-100 hover:text-dark-gray'
             }`}
@@ -230,8 +234,18 @@ const AdminDashboard: React.FC = () => {
 
     return (
         <div className="flex flex-col md:flex-row gap-6 min-h-[calc(100vh-150px)] animate-fade-in">
-            <aside className="w-full md:w-60 bg-white p-4 shadow-md rounded-lg flex-shrink-0">
-                <h2 className="text-lg font-bold text-dark-gray mb-4 border-b pb-2">Admin Panel</h2>
+            {/* Mobile Overlay */}
+            {isMenuOpen && <div onClick={() => setIsMenuOpen(false)} className="fixed inset-0 bg-black bg-opacity-50 z-20 md:hidden" />}
+
+            <aside className={`fixed top-0 left-0 h-full w-60 bg-white p-4 shadow-lg z-30 transform transition-transform duration-300 ease-in-out 
+                         md:relative md:h-auto md:w-60 md:shadow-md md:rounded-lg md:translate-x-0 
+                         ${isMenuOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+                <div className="flex justify-between items-center mb-4 border-b pb-2">
+                    <h2 className="text-lg font-bold text-dark-gray">Admin Panel</h2>
+                    <button onClick={() => setIsMenuOpen(false)} className="md:hidden text-gray-500 hover:text-gray-800">
+                        {ICONS.x}
+                    </button>
+                </div>
                 <nav className="space-y-2">
                     <SidebarLink tabName="dashboard" label="Dashboard" icon={ICONS.dashboard} />
                     <SidebarLink tabName="vendors" label="Manage Vendors" icon={ICONS.store} />
@@ -240,7 +254,16 @@ const AdminDashboard: React.FC = () => {
             </aside>
 
             <main className="flex-1">
-                <h1 className="text-3xl font-bold text-dark-gray mb-6">{tabTitles[activeTab]}</h1>
+                <div className="flex justify-between items-center mb-6">
+                    <h1 className="text-3xl font-bold text-dark-gray">{tabTitles[activeTab]}</h1>
+                    <button
+                        onClick={() => setIsMenuOpen(true)}
+                        className="p-2 rounded-md hover:bg-gray-100 text-dark-gray md:hidden"
+                        aria-label="Open menu"
+                    >
+                        {ICONS.menu}
+                    </button>
+                </div>
                 {renderContent()}
             </main>
         </div>

@@ -24,6 +24,7 @@ const VendorDashboard: React.FC = () => {
     const [activeTab, setActiveTab] = useState('dashboard');
     const [isProductModalOpen, setIsProductModalOpen] = useState(false);
     const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+    const [isMenuOpen, setIsMenuOpen] = useState(false);
     const { addToast } = useToaster();
 
     const vendor = currentUser as Vendor;
@@ -149,7 +150,10 @@ const VendorDashboard: React.FC = () => {
 
     const SidebarLink: React.FC<{tabName: string; label: string; icon: React.ReactNode;}> = ({ tabName, label, icon }) => (
         <button
-            onClick={() => setActiveTab(tabName)}
+            onClick={() => {
+                setActiveTab(tabName);
+                setIsMenuOpen(false);
+            }}
             className={`w-full flex items-center space-x-3 px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 ${
                 activeTab === tabName ? 'bg-primary text-white shadow' : 'text-gray-600 hover:bg-gray-100 hover:text-dark-gray'
             }`}
@@ -187,7 +191,8 @@ const VendorDashboard: React.FC = () => {
             <div className={`bg-${currentStatus.color}-50 border-l-4 border-${currentStatus.color}-400 p-6 rounded-lg shadow-md max-w-2xl mx-auto animate-fade-in`}>
                 <div className="flex">
                     <div className={`flex-shrink-0 text-${currentStatus.color}-400`}>
-                        {React.cloneElement(ICONS.warning, {className: "h-6 w-6"})}
+                        {/* FIX: Explicitly specify SVG props type for React.cloneElement to resolve typing error. */}
+                        {React.cloneElement<React.SVGProps<SVGSVGElement>>(ICONS.warning, {className: "h-6 w-6"})}
                     </div>
                     <div className="ml-3">
                         <h3 className={`text-lg font-bold text-${currentStatus.color}-800`}>Account Status: <span className="capitalize">{vendor.status}</span></h3>
@@ -230,7 +235,8 @@ const VendorDashboard: React.FC = () => {
                     <div className="bg-white rounded-lg shadow-md overflow-hidden">
                         <div className="p-6 flex justify-end">
                             <button onClick={handleOpenAddModal} className="bg-primary hover:bg-primary-hover text-white font-bold py-2 px-4 rounded-lg flex items-center gap-2 transition-colors">
-                                {React.cloneElement(ICONS.plus, { className: "h-5 w-5"})}
+                                {/* FIX: Explicitly specify SVG props type for React.cloneElement to resolve typing error. */}
+                                {React.cloneElement<React.SVGProps<SVGSVGElement>>(ICONS.plus, { className: "h-5 w-5"})}
                                 <span>Add New Product</span>
                             </button>
                         </div>
@@ -339,13 +345,21 @@ const VendorDashboard: React.FC = () => {
 
     return (
         <div className="flex flex-col md:flex-row gap-6 min-h-[calc(100vh-150px)] animate-fade-in">
-            <aside className="w-full md:w-60 bg-white p-4 shadow-md rounded-lg flex-shrink-0">
+            {/* Mobile Overlay */}
+            {isMenuOpen && <div onClick={() => setIsMenuOpen(false)} className="fixed inset-0 bg-black bg-opacity-50 z-20 md:hidden" />}
+
+            <aside className={`fixed top-0 left-0 h-full w-60 bg-white p-4 shadow-lg z-30 transform transition-transform duration-300 ease-in-out 
+                         md:relative md:h-auto md:w-60 md:shadow-md md:rounded-lg md:translate-x-0 
+                         ${isMenuOpen ? 'translate-x-0' : '-translate-x-full'}`}>
                 <div className="flex items-center gap-3 mb-4 border-b pb-3">
                     <img src={vendor.logo} alt="" className="w-12 h-12 rounded-full object-cover" />
                     <div>
                         <h2 className="text-md font-bold text-dark-gray leading-tight">{vendor.businessName}</h2>
                         <p className="text-xs text-gray-500">Vendor Panel</p>
                     </div>
+                    <button onClick={() => setIsMenuOpen(false)} className="md:hidden ml-auto text-gray-500 hover:text-gray-800">
+                        {ICONS.x}
+                    </button>
                 </div>
                 <nav className="space-y-2">
                     <SidebarLink tabName="dashboard" label="Dashboard" icon={ICONS.dashboard} />
@@ -356,7 +370,16 @@ const VendorDashboard: React.FC = () => {
             </aside>
 
             <main className="flex-1">
-                <h1 className="text-3xl font-bold text-dark-gray mb-6">{tabTitles[activeTab]}</h1>
+                <div className="flex justify-between items-center mb-6">
+                    <h1 className="text-3xl font-bold text-dark-gray">{tabTitles[activeTab]}</h1>
+                    <button
+                        onClick={() => setIsMenuOpen(true)}
+                        className="p-2 rounded-md hover:bg-gray-100 text-dark-gray md:hidden"
+                        aria-label="Open menu"
+                    >
+                        {ICONS.menu}
+                    </button>
+                </div>
                 {renderContent()}
             </main>
 

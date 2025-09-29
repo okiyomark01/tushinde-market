@@ -1,4 +1,3 @@
-
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
@@ -103,7 +102,8 @@ const Header: React.FC = () => {
                                         onClick={() => setCategoryMenuOpen(prev => !prev)}
                                         className="text-white hover:bg-primary-hover hover:text-white px-3 py-2 rounded-md text-sm font-medium flex items-center"
                                     >
-                                        Categories {React.cloneElement(ICONS.chevronDown, { className: `h-5 w-5 ml-1 transition-transform duration-200 ${isCategoryMenuOpen ? 'rotate-180' : ''}`})}
+                                        {/* FIX: Explicitly specify SVG props type for React.cloneElement to resolve typing error. */}
+                                        Categories {React.cloneElement<React.SVGProps<SVGSVGElement>>(ICONS.chevronDown, { className: `h-5 w-5 ml-1 transition-transform duration-200 ${isCategoryMenuOpen ? 'rotate-180' : ''}`})}
                                     </button>
                                     {isCategoryMenuOpen && (
                                         <div
@@ -163,7 +163,8 @@ const Header: React.FC = () => {
                                             Signed in as <br/> <strong className="font-medium">{currentUser.email}</strong>
                                         </div>
                                         <NavLink to="/profile" onClick={()=> setUserMenuOpen(false)} className="flex items-center w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-                                            <span className="mr-2">{React.cloneElement(ICONS.user, { className: "h-5 w-5" })}</span> My Profile
+                                            {/* FIX: Explicitly specify SVG props type for React.cloneElement to resolve typing error. */}
+                                            <span className="mr-2">{React.cloneElement<React.SVGProps<SVGSVGElement>>(ICONS.user, { className: "h-5 w-5" })}</span> My Profile
                                         </NavLink>
                                         { isAdmin && <NavLink to="/admin" onClick={()=> setUserMenuOpen(false)} className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Admin Dashboard</NavLink> }
                                         { isVendor && <NavLink to="/vendor" onClick={()=> setUserMenuOpen(false)} className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Vendor Dashboard</NavLink> }
@@ -193,7 +194,8 @@ const Header: React.FC = () => {
                                 <>
                                     <div className="flex items-center px-5 mb-3">
                                         <div className="flex-shrink-0">
-                                            {React.cloneElement(ICONS.user, {className: "h-10 w-10 rounded-full text-white"})}
+                                            {/* FIX: Explicitly specify SVG props type for React.cloneElement to resolve typing error. */}
+                                            {React.cloneElement<React.SVGProps<SVGSVGElement>>(ICONS.user, {className: "h-10 w-10 rounded-full text-white"})}
                                         </div>
                                         <div className="ml-3">
                                             <div className="text-base font-medium leading-none text-white">{currentUser.name}</div>

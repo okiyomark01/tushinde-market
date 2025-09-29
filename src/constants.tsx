@@ -2,31 +2,31 @@ import React from 'react';
 
 // FIX: Reverted type annotations for icons from JSX.Element back to React.ReactElement to fix "Cannot find namespace 'JSX'" error.
 export const ICONS: {
-    shoppingCart: React.ReactElement;
-    user: React.ReactElement;
-    search: React.ReactElement;
-    trash: React.ReactElement;
-    plus: React.ReactElement;
-    minus: React.ReactElement;
-    check: React.ReactElement;
-    x: React.ReactElement;
-    chevronDown: React.ReactElement;
-    logout: React.ReactElement;
-    heart: React.ReactElement;
-    heartOutline: React.ReactElement;
-    upload: React.ReactElement;
-    arrowLeft: React.ReactElement;
-    star: React.ReactElement;
-    starOutline: React.ReactElement;
-    dashboard: React.ReactElement;
-    package: React.ReactElement;
-    store: React.ReactElement;
-    usersGroup: React.ReactElement;
-    revenue: React.ReactElement;
-    edit: React.ReactElement;
-    warning: React.ReactElement;
-    profile: React.ReactElement;
-    menu: React.ReactElement;
+    shoppingCart: React.ReactElement<React.SVGProps<SVGSVGElement>>;
+    user: React.ReactElement<React.SVGProps<SVGSVGElement>>;
+    search: React.ReactElement<React.SVGProps<SVGSVGElement>>;
+    trash: React.ReactElement<React.SVGProps<SVGSVGElement>>;
+    plus: React.ReactElement<React.SVGProps<SVGSVGElement>>;
+    minus: React.ReactElement<React.SVGProps<SVGSVGElement>>;
+    check: React.ReactElement<React.SVGProps<SVGSVGElement>>;
+    x: React.ReactElement<React.SVGProps<SVGSVGElement>>;
+    chevronDown: React.ReactElement<React.SVGProps<SVGSVGElement>>;
+    logout: React.ReactElement<React.SVGProps<SVGSVGElement>>;
+    heart: React.ReactElement<React.SVGProps<SVGSVGElement>>;
+    heartOutline: React.ReactElement<React.SVGProps<SVGSVGElement>>;
+    upload: React.ReactElement<React.SVGProps<SVGSVGElement>>;
+    arrowLeft: React.ReactElement<React.SVGProps<SVGSVGElement>>;
+    star: React.ReactElement<React.SVGProps<SVGSVGElement>>;
+    starOutline: React.ReactElement<React.SVGProps<SVGSVGElement>>;
+    dashboard: React.ReactElement<React.SVGProps<SVGSVGElement>>;
+    package: React.ReactElement<React.SVGProps<SVGSVGElement>>;
+    store: React.ReactElement<React.SVGProps<SVGSVGElement>>;
+    usersGroup: React.ReactElement<React.SVGProps<SVGSVGElement>>;
+    revenue: React.ReactElement<React.SVGProps<SVGSVGElement>>;
+    edit: React.ReactElement<React.SVGProps<SVGSVGElement>>;
+    warning: React.ReactElement<React.SVGProps<SVGSVGElement>>;
+    profile: React.ReactElement<React.SVGProps<SVGSVGElement>>;
+    menu: React.ReactElement<React.SVGProps<SVGSVGElement>>;
 } = {
     shoppingCart: <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" /></svg>,
     user: <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>,
