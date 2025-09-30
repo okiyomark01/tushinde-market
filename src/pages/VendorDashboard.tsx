@@ -3,7 +3,7 @@ import { Navigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useData } from '../hooks/useData';
 import {type Product, type Order, type Vendor, OrderStatus, VendorStatus } from '../types';
-import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, Legend, CartesianGrid } from 'recharts';
+import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, Legend, CartesianGrid, BarChart, Bar } from 'recharts';
 import ProductFormModal from '../components/ProductFormModal';
 import { useToaster } from '../hooks/useToaster';
 import { ICONS } from '../constants';
@@ -25,6 +25,7 @@ const VendorDashboard: React.FC = () => {
     const [isProductModalOpen, setIsProductModalOpen] = useState(false);
     const [editingProduct, setEditingProduct] = useState<Product | null>(null);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const [topSellingPeriod, setTopSellingPeriod] = useState<'today' | 'week' | 'month'>('week');
     const { addToast } = useToaster();
 
     const vendor = currentUser as Vendor;
@@ -70,6 +71,52 @@ const VendorDashboard: React.FC = () => {
         });
         return Object.entries(monthlySales).map(([name, sales]) => ({ name, sales: sales }));
     }, [vendorOrders, vendorProducts]);
+
+    const topSellingData = useMemo(() => {
+        if (!vendor) return [];
+
+        const now = new Date();
+        let startDate: Date;
+
+        switch (topSellingPeriod) {
+            case 'today':
+                startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                break;
+            case 'week':
+                startDate = new Date();
+                startDate.setDate(now.getDate() - 7);
+                break;
+            case 'month':
+            default:
+                startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+                break;
+        }
+
+        const relevantOrders = vendorOrders.filter(
+            order => order.createdAt >= startDate && order.status === OrderStatus.COMPLETED
+        );
+
+        const productCounts: { [productId: string]: number } = {};
+        relevantOrders.forEach(order => {
+            order.items.forEach(item => {
+                if (vendorProducts.some(p => p.id === item.productId)) {
+                    productCounts[item.productId] = (productCounts[item.productId] || 0) + item.quantity;
+                }
+            });
+        });
+
+        return Object.entries(productCounts)
+            .map(([productId, quantity]) => {
+                const product = vendorProducts.find(p => p.id === productId);
+                return {
+                    name: product ? product.title.slice(0, 30) + (product.title.length > 30 ? '...' : '') : 'Unknown Product',
+                    quantity,
+                };
+            })
+            .sort((a, b) => b.quantity - a.quantity)
+            .slice(0, 5)
+            .reverse();
+    }, [topSellingPeriod, vendorOrders, vendorProducts, vendor]);
 
     const handleOpenAddModal = () => {
         setEditingProduct(null);
@@ -227,6 +274,32 @@ const VendorDashboard: React.FC = () => {
                                     <Line type="monotone" dataKey="sales" stroke="#4f46e5" strokeWidth={2} activeDot={{ r: 8 }} />
                                 </LineChart>
                             </ResponsiveContainer>
+                        </div>
+                        <div className="bg-white p-6 rounded-lg shadow-md">
+                            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-2">
+                                <h3 className="font-bold text-lg">Your Top Selling Products</h3>
+                                <div className="flex space-x-2">
+                                    <button onClick={() => setTopSellingPeriod('today')} className={`px-3 py-1 text-xs rounded-full transition-colors ${topSellingPeriod === 'today' ? 'bg-primary text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>Today</button>
+                                    <button onClick={() => setTopSellingPeriod('week')} className={`px-3 py-1 text-xs rounded-full transition-colors ${topSellingPeriod === 'week' ? 'bg-primary text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>This Week</button>
+                                    <button onClick={() => setTopSellingPeriod('month')} className={`px-3 py-1 text-xs rounded-full transition-colors ${topSellingPeriod === 'month' ? 'bg-primary text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>This Month</button>
+                                </div>
+                            </div>
+                            {topSellingData.length > 0 ? (
+                                <ResponsiveContainer width="100%" height={300}>
+                                    <BarChart data={topSellingData} layout="vertical" margin={{ top: 5, right: 20, left: 100, bottom: 5 }}>
+                                        <CartesianGrid strokeDasharray="3 3" />
+                                        <XAxis type="number" allowDecimals={false} stroke="#9ca3af" fontSize={12} />
+                                        <YAxis type="category" dataKey="name" width={150} stroke="#9ca3af" tick={{ fontSize: 12 }} />
+                                        <Tooltip cursor={{fill: 'rgba(243, 244, 246, 0.5)'}}/>
+                                        <Legend />
+                                        <Bar dataKey="quantity" name="Units Sold" fill="#10b981" radius={[0, 4, 4, 0]}/>
+                                    </BarChart>
+                                </ResponsiveContainer>
+                            ) : (
+                                <div className="flex items-center justify-center h-[300px] text-gray-500">
+                                    No sales data for this period.
+                                </div>
+                            )}
                         </div>
                     </div>
                 );

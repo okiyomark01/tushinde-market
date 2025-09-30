@@ -2,8 +2,8 @@ import React, { useState, useMemo } from 'react';
 import { Navigate, Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useData } from '../hooks/useData';
-import {type Vendor, type Product, VendorStatus } from '../types';
-import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Legend, PieChart, Pie, Cell } from 'recharts';
+import {type Vendor, type Product, VendorStatus, OrderStatus } from '../types';
+import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Legend, PieChart, Pie, Cell, CartesianGrid } from 'recharts';
 import { useToaster } from '../hooks/useToaster';
 import StarRating from '../components/StarRating';
 import { ICONS } from '../constants';
@@ -13,6 +13,7 @@ const AdminDashboard: React.FC = () => {
     const { vendors, users, products, orders, reviews, getVendorById, toggleProductFeaturedStatus } = useData();
     const [activeTab, setActiveTab] = useState('dashboard');
     const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const [topSellingPeriod, setTopSellingPeriod] = useState<'today' | 'week' | 'month'>('week');
     const { addToast } = useToaster();
 
     const COLORS = ['#10b981', '#f59e0b', '#ef4444', '#3b82f6'];
@@ -57,6 +58,48 @@ const AdminDashboard: React.FC = () => {
             return { ...vendor, avgRating };
         }).sort((a,b) => b.avgRating - a.avgRating);
     }, [products, reviews, vendors]);
+
+    const topSellingData = useMemo(() => {
+        const now = new Date();
+        let startDate: Date;
+
+        switch (topSellingPeriod) {
+            case 'today':
+                startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                break;
+            case 'week':
+                startDate = new Date();
+                startDate.setDate(now.getDate() - 7);
+                break;
+            case 'month':
+            default:
+                startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+                break;
+        }
+
+        const relevantOrders = orders.filter(
+            order => order.createdAt >= startDate && order.status === OrderStatus.COMPLETED
+        );
+
+        const productCounts: { [productId: string]: number } = {};
+        relevantOrders.forEach(order => {
+            order.items.forEach(item => {
+                productCounts[item.productId] = (productCounts[item.productId] || 0) + item.quantity;
+            });
+        });
+
+        return Object.entries(productCounts)
+            .map(([productId, quantity]) => {
+                const product = products.find(p => p.id === productId);
+                return {
+                    name: product ? product.title.slice(0, 30) + (product.title.length > 30 ? '...' : '') : 'Unknown Product',
+                    quantity,
+                };
+            })
+            .sort((a, b) => b.quantity - a.quantity)
+            .slice(0, 5)
+            .reverse();
+    }, [topSellingPeriod, orders, products]);
 
     if (!isAuthenticated || !isAdmin) {
         return <Navigate to="/" />;
@@ -139,6 +182,32 @@ const AdminDashboard: React.FC = () => {
                                     </PieChart>
                                 </ResponsiveContainer>
                             </div>
+                        </div>
+                        <div className="bg-white p-6 rounded-lg shadow-md">
+                            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-2">
+                                <h3 className="font-bold text-lg">Top Selling Products</h3>
+                                <div className="flex space-x-2">
+                                    <button onClick={() => setTopSellingPeriod('today')} className={`px-3 py-1 text-xs rounded-full transition-colors ${topSellingPeriod === 'today' ? 'bg-primary text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>Today</button>
+                                    <button onClick={() => setTopSellingPeriod('week')} className={`px-3 py-1 text-xs rounded-full transition-colors ${topSellingPeriod === 'week' ? 'bg-primary text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>This Week</button>
+                                    <button onClick={() => setTopSellingPeriod('month')} className={`px-3 py-1 text-xs rounded-full transition-colors ${topSellingPeriod === 'month' ? 'bg-primary text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>This Month</button>
+                                </div>
+                            </div>
+                            {topSellingData.length > 0 ? (
+                                <ResponsiveContainer width="100%" height={300}>
+                                    <BarChart data={topSellingData} layout="vertical" margin={{ top: 5, right: 20, left: 100, bottom: 5 }}>
+                                        <CartesianGrid strokeDasharray="3 3" />
+                                        <XAxis type="number" allowDecimals={false} stroke="#9ca3af" fontSize={12} />
+                                        <YAxis type="category" dataKey="name" width={150} stroke="#9ca3af" tick={{ fontSize: 12 }} />
+                                        <Tooltip cursor={{fill: 'rgba(243, 244, 246, 0.5)'}}/>
+                                        <Legend />
+                                        <Bar dataKey="quantity" name="Units Sold" fill="#10b981" radius={[0, 4, 4, 0]}/>
+                                    </BarChart>
+                                </ResponsiveContainer>
+                            ) : (
+                                <div className="flex items-center justify-center h-[300px] text-gray-500">
+                                    No sales data for this period.
+                                </div>
+                            )}
                         </div>
                     </div>
                 );
