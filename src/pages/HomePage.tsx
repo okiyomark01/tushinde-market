@@ -1,4 +1,5 @@
 
+
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import ProductCard from '../components/ProductCard';
@@ -249,9 +250,27 @@ const HomePage: React.FC = () => {
 
     return (
         <div className="space-y-8 animate-fade-in">
-            <div className="bg-white p-6 rounded-lg shadow-md">
-                <h1 className="text-3xl font-bold text-dark-gray mb-2">Welcome to Tushinde Market</h1>
-                <p className="text-medium-gray">Discover unique products from trusted vendors around the world.</p>
+            <div className="bg-white p-4 rounded-lg shadow-md text-center">
+                <h1 className="text-4xl font-bold text-dark-gray mb-2">Welcome to Tushinde Market</h1>
+                <p className="text-lg text-medium-gray max-w-3xl mx-auto mb-4">
+                    Your one-stop marketplace to discover unique products or start selling with your own online store. Join our community of shoppers and vendors today!
+                </p>
+                <div className="flex flex-col sm:flex-row justify-center gap-4">
+                    <button
+                        onClick={() => {
+                            document.getElementById('products-section')?.scrollIntoView({ behavior: 'smooth' });
+                        }}
+                        className="bg-primary hover:bg-primary-hover text-white font-bold py-3 px-6 rounded-lg transition-colors text-base"
+                    >
+                        Start Shopping
+                    </button>
+                    <Link
+                        to="/register"
+                        className="bg-secondary hover:bg-secondary-hover text-white font-bold py-3 px-6 rounded-lg transition-colors text-base"
+                    >
+                        Become a Vendor
+                    </Link>
+                </div>
             </div>
 
             <MarqueeBanner />
@@ -298,7 +317,7 @@ const HomePage: React.FC = () => {
             </div>
 
             {/* Product Filters and Tabs Section */}
-            <div className="bg-white p-6 rounded-lg shadow-md">
+            <div id="products-section" className="bg-white p-6 rounded-lg shadow-md">
                 <div className="flex border-b border-gray-200">
                     <TabButton tab="all" label="All Products" />
                     <TabButton tab="featured" label="Featured Products" />
