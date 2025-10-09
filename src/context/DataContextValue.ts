@@ -1,6 +1,5 @@
-
 import { createContext } from 'react';
-import {type Product, type Vendor, type User, type Order, VendorStatus, type Review } from '../types';
+import type { Product, Vendor, User, Order, VendorStatus, Review, VendorPromoContent } from '../types';
 
 export interface DataContextType {
   products: Product[];
@@ -9,6 +8,7 @@ export interface DataContextType {
   orders: Order[];
   reviews: Review[];
   loading: boolean;
+  vendorPromoContent: VendorPromoContent | null;
   getVendorById: (id: string) => Vendor | undefined;
   getProductsByVendorId: (id: string) => Product[];
   getReviewsByProductId: (productId: string) => Review[];
@@ -21,6 +21,7 @@ export interface DataContextType {
   toggleProductFeaturedStatus: (id: string) => void;
   updateUser: (userId: string, updatedData: Partial<User | Vendor>) => void;
   addUser: (user: User | Vendor) => void;
+  updateVendorPromoContent: (newContent: VendorPromoContent) => void;
 }
 
 export const DataContext = createContext<DataContextType | undefined>(undefined);

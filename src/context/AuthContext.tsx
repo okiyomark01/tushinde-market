@@ -1,6 +1,7 @@
 
-import React, { useState, type ReactNode, useEffect } from 'react';
-import {type User, Role, type Vendor, VendorStatus } from '../types';
+import React, { useState, ReactNode, useEffect } from 'react';
+import { Role, VendorStatus } from '../types';
+import type { User, Vendor } from '../types';
 import { useToaster } from '../hooks/useToaster';
 import { useData } from '../hooks/useData';
 import { AuthContext, type RegistrationData } from './AuthContextValue';
@@ -22,24 +23,23 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   }, []);
 
-    const login = (email: string): boolean => {
-        // Use dynamic users list from DataContext
-        const user = users.find((u: User) => u.email === email && u.password === 'password123');
-        if (user) {
-            setCurrentUser(user);
-            sessionStorage.setItem('currentUser', JSON.stringify(user));
-            addToast(`Welcome back, ${user.name}!`, 'success');
-            return true;
-        }
-        addToast('Invalid credentials. Please try again.', 'error');
-        return false;
-    };
+  const login = (email: string, pass: string): boolean => {
+    // Use dynamic users list from DataContext
+    const user = users.find(u => u.email === email && u.password === 'password123');
+    if (user) {
+      setCurrentUser(user);
+      sessionStorage.setItem('currentUser', JSON.stringify(user));
+      addToast(`Welcome back, ${user.name}!`, 'success');
+      return true;
+    }
+    addToast('Invalid credentials. Please try again.', 'error');
+    return false;
+  };
 
-
-    const register = async (data: RegistrationData): Promise<boolean> => {
+  const register = async (data: RegistrationData): Promise<boolean> => {
     const { name, email, password, role, businessName, description, logo } = data;
 
-    if (users.find((u: { email: string; }) => u.email === email)) {
+    if (users.find(u => u.email === email)) {
         addToast('An account with this email already exists.', 'error');
         return false;
     }

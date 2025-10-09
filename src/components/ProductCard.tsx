@@ -86,10 +86,10 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, badgeText }) => {
 
 
     return (
-        <div className="bg-white rounded-lg shadow-md overflow-hidden transform hover:-translate-y-1 transition-all duration-300 flex flex-col animate-slide-in-up">
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden transform hover:-translate-y-1 transition-all duration-300 flex flex-col animate-slide-in-up">
             <div className="relative">
                 <Link to={`/product/${product.id}`} className="block">
-                    <img className="aspect-square w-full object-cover bg-gray-200" src={product.images?.[0] || `https://picsum.photos/seed/${product.id}/600/400`} alt={product.title} />
+                    <img className="aspect-square w-full object-cover bg-gray-200 dark:bg-gray-700" src={product.images?.[0] || `https://picsum.photos/seed/${product.id}/600/400`} alt={product.title} />
                 </Link>
                 {displayBadgeText && (
                     <div className={`absolute top-2 left-2 ${badgeClass} text-white text-xs font-semibold px-2 py-1 rounded-md`}>
@@ -99,7 +99,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, badgeText }) => {
                 {currentUser && (
                     <button
                         onClick={handleToggleWishlist}
-                        className="absolute top-2 right-2 bg-white/70 backdrop-blur-sm rounded-full p-2 text-red-500 hover:bg-white hover:scale-110 transition-all duration-200"
+                        className="absolute top-2 right-2 bg-white/70 dark:bg-gray-900/70 backdrop-blur-sm rounded-full p-2 text-red-500 hover:bg-white dark:hover:bg-gray-900 hover:scale-110 transition-all duration-200"
                         aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
                         title={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
                     >
@@ -108,37 +108,37 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, badgeText }) => {
                 )}
             </div>
             <div className="p-2 flex flex-col flex-grow">
-                <p className="text-xs text-gray-500 mb-0.5">{product.category}</p>
-                <h3 className="text-sm font-semibold text-dark-gray mb-1 h-10 overflow-hidden">
+                <p className="text-xs text-gray-500 dark:text-gray-400 mb-0.5">{product.category}</p>
+                <h3 className="text-sm font-semibold text-dark-gray dark:text-white mb-1 h-10 overflow-hidden">
                     <Link to={`/product/${product.id}`} className="hover:text-primary transition-colors">
                         {product.title}
                     </Link>
                 </h3>
-                <p className="text-xs text-medium-gray mb-1.5">Sold by: <span className="font-medium text-primary-hover">{vendor?.businessName}</span></p>
+                <p className="text-xs text-medium-gray dark:text-gray-400 mb-1.5">Sold by: <span className="font-medium text-primary-hover">{vendor?.businessName}</span></p>
                 <div className="mt-auto pt-1.5">
                     <div className="flex items-center justify-between mb-1.5">
-                        <p className="text-base font-bold text-dark-gray">
+                        <p className="text-base font-bold text-dark-gray dark:text-white">
                             {hasVariants ? `From Ksh ${product.price.toFixed(2)}` : `Ksh ${product.price.toFixed(2)}`}
                         </p>
-                        <p className={`text-xs font-medium ${product.stock > 0 ? 'text-green-600' : 'text-red-600'}`}>
+                        <p className={`text-xs font-medium ${product.stock > 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
                             {product.stock > 0 ? `${product.stock} in stock` : 'Out of stock'}
                         </p>
                     </div>
                     <div className="h-8">
                         {singleItemInCart ? (
-                            <div className="flex items-center justify-between border rounded-md h-full">
+                            <div className="flex items-center justify-between border dark:border-gray-600 rounded-md h-full">
                                 <button
                                     onClick={() => updateQuantity(getCartItemId(product.id, singleItemInCart.variantId), singleItemInCart.quantity - 1)}
-                                    className="px-2 py-1 text-gray-600 hover:bg-gray-100 rounded-l-md transition-colors"
+                                    className="px-2 py-1 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-l-md transition-colors"
                                     aria-label="Decrease quantity"
                                 >
                                     {singleItemInCart.quantity === 1 ? React.cloneElement(ICONS.trash, {className: "h-4 w-4"}) : React.cloneElement(ICONS.minus, {className: "h-4 w-4"})}
                                 </button>
-                                <span className="font-semibold text-xs px-1">{singleItemInCart.quantity} in cart</span>
+                                <span className="font-semibold text-xs px-1 dark:text-gray-200">{singleItemInCart.quantity} in cart</span>
                                 <button
                                     onClick={() => updateQuantity(getCartItemId(product.id, singleItemInCart.variantId), singleItemInCart.quantity + 1)}
                                     disabled={singleItemInCart.quantity >= availableStock}
-                                    className="px-2 py-1 text-gray-600 hover:bg-gray-100 rounded-r-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                    className="px-2 py-1 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-r-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                                     aria-label="Increase quantity"
                                 >
                                     {React.cloneElement(ICONS.plus, {className: "h-4 w-4"})}
@@ -155,7 +155,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, badgeText }) => {
                             <button
                                 onClick={handleAddToCart}
                                 disabled={isOutOfStock || isAdding}
-                                className="w-full bg-primary text-white rounded-md hover:bg-primary-hover transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed flex justify-center items-center h-full text-sm"
+                                className="w-full bg-primary text-white rounded-md hover:bg-primary-hover transition-colors disabled:bg-gray-400 dark:disabled:bg-gray-500 disabled:cursor-not-allowed flex justify-center items-center h-full text-sm"
                             >
                                 {isAdding ? <Spinner size="sm" color="border-white" /> : 'Add to Cart'}
                             </button>

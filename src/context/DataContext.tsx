@@ -1,7 +1,8 @@
 
-import React, { useState, type ReactNode, useEffect } from 'react';
-import {type Product, type Vendor, type User, type Order, VendorStatus, type Review, Role } from '../types';
-import { MOCK_PRODUCTS, MOCK_VENDORS, MOCK_USERS, MOCK_ORDERS, MOCK_REVIEWS, MOCK_USERS_BASE } from '../data';
+import React, { useState, ReactNode, useEffect } from 'react';
+import { VendorStatus, Role } from '../types';
+import type { Product, Vendor, User, Order, Review, VendorPromoContent } from '../types';
+import { MOCK_PRODUCTS, MOCK_VENDORS, MOCK_USERS, MOCK_ORDERS, MOCK_REVIEWS, MOCK_USERS_BASE, MOCK_VENDOR_PROMO_CONTENT } from '../data';
 import { DataContext } from './DataContextValue';
 
 // Type guard to check if a user is a Vendor
@@ -15,6 +16,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [users, setUsers] = useState<User[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
+  const [vendorPromoContent, setVendorPromoContent] = useState<VendorPromoContent | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -24,6 +26,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       setUsers(MOCK_USERS);
       setOrders(MOCK_ORDERS);
       setReviews(MOCK_REVIEWS);
+      setVendorPromoContent(MOCK_VENDOR_PROMO_CONTENT);
       setLoading(false);
     }, 1000); // Simulate 1s network delay
 
@@ -110,9 +113,16 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       setVendors(prev => [...prev, userData]);
     }
   };
+  
+  const updateVendorPromoContent = (newContent: VendorPromoContent) => {
+    // Mutate the mock data object for persistence in this mock setup
+    // FIX: Mutate the imported object instead of reassigning it to fix "Cannot assign to ... because it is an import" error.
+    Object.assign(MOCK_VENDOR_PROMO_CONTENT, newContent);
+    setVendorPromoContent(newContent);
+  };
 
   return (
-    <DataContext.Provider value={{ products, vendors, users, orders, reviews, loading, getVendorById, getProductsByVendorId, getReviewsByProductId, updateVendorStatus, addProduct, updateProduct, deleteProduct, addOrder, addReview, toggleProductFeaturedStatus, updateUser, addUser }}>
+    <DataContext.Provider value={{ products, vendors, users, orders, reviews, loading, vendorPromoContent, getVendorById, getProductsByVendorId, getReviewsByProductId, updateVendorStatus, addProduct, updateProduct, deleteProduct, addOrder, addReview, toggleProductFeaturedStatus, updateUser, addUser, updateVendorPromoContent }}>
       {children}
     </DataContext.Provider>
   );

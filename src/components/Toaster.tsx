@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { useToaster } from '../hooks/useToaster';
 import { ICONS } from '../constants';
@@ -24,13 +23,13 @@ const toastConfig = {
 
 export const Toaster: React.FC = () => {
     const { toasts, removeToast } = useToaster();
-    
+
     if (!toasts.length) return null;
 
     return (
         <div className="fixed top-5 right-5 z-50 flex flex-col items-end space-y-2">
             {toasts.map((toast) => (
-                <div 
+                <div
                     key={toast.id}
                     className={`${toastConfig[toast.type].bg} text-white p-4 rounded-lg shadow-lg flex items-center space-x-3 max-w-sm animate-fade-in`}
                 >

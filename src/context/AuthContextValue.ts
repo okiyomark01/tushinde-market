@@ -1,6 +1,6 @@
 
 import { createContext } from 'react';
-import {type User, Role, type Vendor } from '../types';
+import type { User, Role, Vendor } from '../types';
 
 export type RegistrationData = {
     name: string;

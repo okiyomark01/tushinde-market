@@ -65,15 +65,15 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({ initialImages = [], onIma
   
   return (
     <div>
-      <label className="block text-sm font-medium text-gray-700 mb-2">Product Images</label>
+      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Product Images</label>
       <div 
         onDragOver={onDragOver}
         onDragLeave={onDragLeave}
         onDrop={onDrop}
-        className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors ${isDragging ? 'border-primary bg-indigo-50' : 'border-gray-300'}`}
+        className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors ${isDragging ? 'border-primary bg-indigo-50 dark:bg-indigo-900/20' : 'border-gray-300 dark:border-gray-600'}`}
       >
         <div className="flex justify-center text-gray-400 mb-2">{ICONS.upload}</div>
-        <p className="text-sm text-gray-600">Drag & drop images here, or</p>
+        <p className="text-sm text-gray-600 dark:text-gray-400">Drag & drop images here, or</p>
         <label htmlFor="file-upload" className="text-primary hover:text-primary-hover font-medium cursor-pointer">
           click to browse
         </label>

@@ -24,7 +24,7 @@ const StarRating: React.FC<StarRatingProps> = ({ rating, setRating, size = 'h-5 
           key={star}
           onMouseEnter={isInteractive ? () => setHoverRating(star) : undefined}
           onClick={isInteractive ? () => setRating(star) : undefined}
-          className={`${size} ${star <= (hoverRating || rating) ? 'text-yellow-400' : 'text-gray-300'} transition-colors`}
+          className={`${size} ${star <= (hoverRating || rating) ? 'text-yellow-400' : 'text-gray-300 dark:text-gray-600'} transition-colors`}
         >
           {ICONS.star}
         </div>
