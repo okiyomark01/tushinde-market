@@ -1,5 +1,5 @@
 
-import React, { useState, ReactNode, useEffect } from 'react';
+import React, { useState, type ReactNode, useEffect } from 'react';
 import { Role, VendorStatus } from '../types';
 import type { User, Vendor } from '../types';
 import { useToaster } from '../hooks/useToaster';
@@ -23,7 +23,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   }, []);
 
-  const login = (email: string, pass: string): boolean => {
+  const login = (email: string): boolean => {
     // Use dynamic users list from DataContext
     const user = users.find(u => u.email === email && u.password === 'password123');
     if (user) {

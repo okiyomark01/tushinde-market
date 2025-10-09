@@ -13,7 +13,8 @@ import Spinner from '../components/Spinner';
 
 const AdminDashboard: React.FC = () => {
   const { isAdmin, isAuthenticated } = useAuth();
-  const { vendors, users, products, orders, reviews, getVendorById, updateVendorStatus, toggleProductFeaturedStatus, vendorPromoContent, updateVendorPromoContent } = useData();
+  const { vendors, users, products, orders, reviews, getVendorById,
+      toggleProductFeaturedStatus, vendorPromoContent, updateVendorPromoContent } = useData();
   const [activeTab, setActiveTab] = useState('dashboard');
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [topSellingPeriod, setTopSellingPeriod] = useState<'today' | 'week' | 'month'>('week');
@@ -232,7 +233,7 @@ const AdminDashboard: React.FC = () => {
                       <PieChart>
                       {/* FIX: Explicitly convert percent to a number before multiplication to satisfy TypeScript's type checking. */}
                       <Pie data={vendorStatusData} cx="50%" cy="50%" labelLine={false} label={({ name, percent = 0 }) => `${name}: ${(Number(percent) * 100).toFixed(0)}%`} outerRadius={80} fill="#8884d8" dataKey="value" stroke={theme === 'dark' ? '#1f2937' : '#fff'}>
-                          {vendorStatusData.map((entry, index) => (
+                          {vendorStatusData.map((_entry, index) => (
                               <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                           ))}
                       </Pie>

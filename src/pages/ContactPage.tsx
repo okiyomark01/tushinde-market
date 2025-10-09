@@ -2,7 +2,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../hooks/useAuth';
 import { useToaster } from '../hooks/useToaster';
-import { ICONS } from '../constants';
 
 const ContactPage: React.FC = () => {
     const { currentUser } = useAuth();

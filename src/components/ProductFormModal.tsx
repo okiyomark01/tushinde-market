@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import type { Product, ProductOption, ProductVariant } from '../types';
 import ImageUploader from './ImageUploader';
 import { ICONS } from '../constants';

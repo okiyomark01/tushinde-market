@@ -1,5 +1,5 @@
 
-import React, { useState, ReactNode, useEffect } from 'react';
+import React, { useState, type ReactNode, useEffect } from 'react';
 import { VendorStatus, Role } from '../types';
 import type { Product, Vendor, User, Order, Review, VendorPromoContent } from '../types';
 import { MOCK_PRODUCTS, MOCK_VENDORS, MOCK_USERS, MOCK_ORDERS, MOCK_REVIEWS, MOCK_USERS_BASE, MOCK_VENDOR_PROMO_CONTENT } from '../data';

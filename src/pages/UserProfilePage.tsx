@@ -4,9 +4,8 @@ import { Navigate, Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useData } from '../hooks/useData';
 import { OrderStatus, PaymentMethod } from '../types';
-import type { Order, Product, Vendor, User } from '../types';
+import type { Product, Vendor, User } from '../types';
 import Spinner from '../components/Spinner';
-import { ICONS } from '../constants';
 import ContactVendorModal from '../components/ContactVendorModal';
 
 const UserProfilePage: React.FC = () => {
