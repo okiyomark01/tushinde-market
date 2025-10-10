@@ -1,3 +1,4 @@
+
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import ProductCard from '../components/ProductCard';
 import { useData } from '../hooks/useData';
@@ -193,7 +194,7 @@ const HomePage: React.FC = () => {
             <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4">
                     <h2 className="text-2xl font-bold text-dark-gray dark:text-white">Today's Picks</h2>
-                    <div className="flex space-x-2 mt-2 sm:mt-0">
+                    <div className="w-full sm:w-auto flex justify-end space-x-2 mt-2 sm:mt-0">
                         <DealTabButton tab="top" label="Top Selling" />
                         <DealTabButton tab="new" label="New Arrivals" />
                         <DealTabButton tab="featured" label="Featured" />
@@ -238,7 +239,7 @@ const HomePage: React.FC = () => {
                     <TabButton tab="featured" label="Featured Products" />
                 </div>
                 <div className="mt-6 space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         <select
                             value={selectedCategory}
                             onChange={e => setSelectedCategory(e.target.value)}

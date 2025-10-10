@@ -117,7 +117,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, badgeText }) => {
                 <p className="text-xs text-medium-gray dark:text-gray-400 mb-1.5">Sold by: <span className="font-medium text-primary-hover">{vendor?.businessName}</span></p>
                 <div className="mt-auto pt-1.5">
                     <div className="flex items-center justify-between mb-1.5">
-                        <p className="text-base font-bold text-dark-gray dark:text-white">
+                        <p className="text-sm sm:text-base font-bold text-dark-gray dark:text-white">
                             {hasVariants ? `From Ksh ${product.price.toFixed(2)}` : `Ksh ${product.price.toFixed(2)}`}
                         </p>
                         <p className={`text-xs font-medium ${product.stock > 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>

@@ -116,7 +116,7 @@ export const MOCK_PRODUCTS: Product[] = [
         price: 89.50,
         stock: 120,
         category: 'Electronics',
-        images: ['https://picsum.photos/seed/SmartFitnessTrackerWatch/600/400', 'https://picsum.photos/seed/FitnessTrackerAppScreen/600/400'],
+        images: ['https://picsum.photos/seed/SmartWatchTracker/600/400', 'https://picsum.photos/seed/FitnessTrackerAppScreen/600/400'],
     },
     {
         id: 'prod_3',
@@ -126,7 +126,7 @@ export const MOCK_PRODUCTS: Product[] = [
         price: 24.99,
         stock: 200,
         category: 'Home & Kitchen',
-        images: ['https://picsum.photos/seed/AromaticSoyWaxCandle/600/400'],
+        images: ['https://picsum.photos/seed/AromaticCandle/600/400'],
     },
     {
         id: 'prod_4',
@@ -136,7 +136,7 @@ export const MOCK_PRODUCTS: Product[] = [
         price: 45.00,
         stock: 75,
         category: 'Home & Kitchen',
-        images: ['https://picsum.photos/seed/BambooBathCaddyTray/600/400', 'https://picsum.photos/seed/RelaxingBathWithCaddy/600/400'],
+        images: ['https://picsum.photos/seed/BambooCaddy/600/400', 'https://picsum.photos/seed/RelaxingBathWithCaddy/600/400'],
     },
     {
         id: 'prod_5',

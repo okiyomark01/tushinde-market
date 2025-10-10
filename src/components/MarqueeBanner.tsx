@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useData } from '../hooks/useData';
 import { Link } from 'react-router-dom';
 import Spinner from './Spinner';
@@ -12,19 +12,22 @@ type Slide =
 
 const MarqueeBanner: React.FC = () => {
     const { products, vendorPromoContent } = useData();
-    const featuredProducts = products.slice(0, 4);
     const [currentIndex, setCurrentIndex] = useState(0);
     const [imageLoaded, setImageLoaded] = useState<Record<string, boolean>>({});
     const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-    const slides: Slide[] = [];
-    if (vendorPromoContent) {
-        slides.push({
-            type: 'video',
-            data: vendorPromoContent
-        });
-    }
-    slides.push(...featuredProducts.map((product): Slide => ({ type: 'product', data: product })));
+    const slides: Slide[] = useMemo(() => {
+        const featuredProducts = products.slice(0, 4);
+        const s: Slide[] = [];
+        if (vendorPromoContent) {
+            s.push({
+                type: 'video',
+                data: vendorPromoContent
+            });
+        }
+        s.push(...featuredProducts.map((product): Slide => ({ type: 'product', data: product })));
+        return s;
+    }, [products, vendorPromoContent]);
 
     // Preload product images
     useEffect(() => {
