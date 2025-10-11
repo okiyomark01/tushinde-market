@@ -1,3 +1,4 @@
+
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
@@ -18,6 +19,7 @@ const Header: React.FC = () => {
     const [isUserMenuOpen, setUserMenuOpen] = useState(false);
     const [isCategoryMenuOpen, setCategoryMenuOpen] = useState(false);
     const [isMobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const [isMobileCategoryOpen, setMobileCategoryOpen] = useState(false);
     const [isMobileSearchOpen, setMobileSearchOpen] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
     const [suggestions, setSuggestions] = useState<{ products: Product[]; categories: string[] }>({ products: [], categories: [] });
@@ -44,6 +46,7 @@ const Header: React.FC = () => {
         setMobileMenuOpen(false);
         setSuggestionsVisible(false);
         setMobileSearchOpen(false);
+        setMobileCategoryOpen(false);
     }, []);
 
     // On route change, close all menus and clear search.
@@ -262,12 +265,9 @@ const Header: React.FC = () => {
                                         </g>
                                     </svg>
                                 </div>
-                                <span className="ml-2 hidden sm:inline">Tushinde Market</span>
+                                <span className="ml-2 hidden lg:inline">Tushinde Market</span>
                             </Link>
-                            <nav className="hidden md:flex items-baseline ml-10 space-x-4">
-                                <NavLink to="/" className={navLinkClass}>
-                                    Home
-                                </NavLink>
+                            <nav className="hidden lg:flex items-baseline ml-10 space-x-4">
                                 <div className="relative" ref={categoryMenuRef}>
                                     <button
                                         onClick={() => setCategoryMenuOpen(prev => !prev)}
@@ -292,8 +292,11 @@ const Header: React.FC = () => {
                                         </div>
                                     )}
                                 </div>
-                                {isAdmin && <NavLink to="/admin" className={navLinkClass}>Admin</NavLink>}
-                                {isVendor && <NavLink to="/vendor" className={navLinkClass}>Vendor Dashboard</NavLink>}
+                                {(isAdmin || isVendor) && (
+                                    <NavLink to={isAdmin ? '/admin' : '/vendor'} className={navLinkClass}>
+                                        Dashboard
+                                    </NavLink>
+                                )}
                             </nav>
                         </div>
 
@@ -326,6 +329,15 @@ const Header: React.FC = () => {
                             >
                                 {React.cloneElement<React.SVGProps<SVGSVGElement>>(ICONS.search, { className: "h-6 w-6" })}
                             </button>
+                            {(isAdmin || isVendor) && (
+                                <NavLink
+                                    to={isAdmin ? "/admin" : "/vendor"}
+                                    className="md:hidden text-white hover:text-primary-hover transition-colors p-2 rounded-full hover:bg-gray-700"
+                                    title="Dashboard"
+                                >
+                                    {React.cloneElement<React.SVGProps<SVGSVGElement>>(ICONS.edit, { className: "h-6 w-6" })}
+                                </NavLink>
+                            )}
                             <ThemeToggle />
                             {currentUser && (
                                 <NavLink to="/wishlist" className="relative text-white hover:text-primary-hover transition-colors" title="My Wishlist">
@@ -365,15 +377,18 @@ const Header: React.FC = () => {
                                         <NavLink to="/profile" onClick={()=> setUserMenuOpen(false)} className="flex items-center w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600">
                                             <span className="mr-2">{React.cloneElement<React.SVGProps<SVGSVGElement>>(ICONS.user, { className: "h-5 w-5" })}</span> My Profile
                                         </NavLink>
-                                        { isAdmin && <NavLink to="/admin" onClick={()=> setUserMenuOpen(false)} className="block px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600">Admin Dashboard</NavLink> }
-                                        { isVendor && <NavLink to="/vendor" onClick={()=> setUserMenuOpen(false)} className="block px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600">Vendor Dashboard</NavLink> }
+                                        {(isAdmin || isVendor) && (
+                                            <NavLink to={isAdmin ? '/admin' : '/vendor'} onClick={()=> setUserMenuOpen(false)} className="block px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600">
+                                                Dashboard
+                                            </NavLink>
+                                        )}
                                         <button onClick={handleLogout} className="flex items-center w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600">
                                             {ICONS.logout} Logout
                                         </button>
                                     </div>
                                 )}
                             </div>
-                            <div className="md:hidden">
+                            <div className="lg:hidden">
                                 <button onClick={() => setMobileMenuOpen(prev => !prev)} className="text-white p-2 rounded-md hover:bg-gray-700">
                                     {isMobileMenuOpen ? ICONS.x : ICONS.menu}
                                 </button>
@@ -383,11 +398,37 @@ const Header: React.FC = () => {
                 </div>
 
                 {/* Mobile Menu */}
-                <div ref={mobileMenuRef} className={`md:hidden ${isMobileMenuOpen ? 'block' : 'hidden'} absolute top-full left-0 w-full bg-dark-gray dark:bg-gray-800 z-30 animate-fade-in`}>
+                <div ref={mobileMenuRef} className={`lg:hidden ${isMobileMenuOpen ? 'block' : 'hidden'} absolute top-full left-0 w-full bg-dark-gray dark:bg-gray-800 z-30 animate-fade-in`}>
                     <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
-                        <NavLink to="/" onClick={closeAllMenus} className={mobileNavLinkClass}>Home</NavLink>
-                        {isAdmin && <NavLink to="/admin" onClick={closeAllMenus} className={mobileNavLinkClass}>Admin</NavLink>}
-                        {isVendor && <NavLink to="/vendor" onClick={closeAllMenus} className={mobileNavLinkClass}>Vendor Dashboard</NavLink>}
+                        <div>
+                            <button
+                                onClick={() => setMobileCategoryOpen(prev => !prev)}
+                                className="w-full flex justify-between items-center px-3 py-2 rounded-md text-base font-medium text-gray-300 hover:bg-gray-700 hover:text-white"
+                            >
+                                <span>Categories</span>
+                                {React.cloneElement<React.SVGProps<SVGSVGElement>>(ICONS.chevronDown, { className: `h-5 w-5 ml-1 transition-transform duration-200 ${isMobileCategoryOpen ? 'rotate-180' : ''}`})}
+                            </button>
+                            {isMobileCategoryOpen && (
+                                <div className="pl-4 mt-1 space-y-1 border-l-2 border-gray-600">
+                                    {categories.map(category => (
+                                        <NavLink
+                                            key={category}
+                                            to={`/category/${encodeURIComponent(category)}`}
+                                            onClick={closeAllMenus}
+                                            className={({ isActive }) => `block px-3 py-2 rounded-md text-sm font-medium ${isActive ? 'bg-primary text-white' : 'text-gray-400 hover:bg-gray-700 hover:text-white'}`}
+                                        >
+                                            {category}
+                                        </NavLink>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+
+                        {(isAdmin || isVendor) && (
+                            <NavLink to={isAdmin ? '/admin' : '/vendor'} onClick={closeAllMenus} className={mobileNavLinkClass}>
+                                Dashboard
+                            </NavLink>
+                        )}
                         <div className="border-t border-gray-700 pt-4 mt-4">
                             {currentUser ? (
                                 <>
