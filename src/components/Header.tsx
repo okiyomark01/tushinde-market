@@ -1,4 +1,3 @@
-
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
@@ -19,7 +18,6 @@ const Header: React.FC = () => {
     const [isUserMenuOpen, setUserMenuOpen] = useState(false);
     const [isCategoryMenuOpen, setCategoryMenuOpen] = useState(false);
     const [isMobileMenuOpen, setMobileMenuOpen] = useState(false);
-    const [isMobileCategoryOpen, setMobileCategoryOpen] = useState(false);
     const [isMobileSearchOpen, setMobileSearchOpen] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
     const [suggestions, setSuggestions] = useState<{ products: Product[]; categories: string[] }>({ products: [], categories: [] });
@@ -46,7 +44,6 @@ const Header: React.FC = () => {
         setMobileMenuOpen(false);
         setSuggestionsVisible(false);
         setMobileSearchOpen(false);
-        setMobileCategoryOpen(false);
     }, []);
 
     // On route change, close all menus and clear search.
@@ -300,7 +297,7 @@ const Header: React.FC = () => {
                             </nav>
                         </div>
 
-                        <div ref={desktopSearchRef} className="hidden md:flex flex-1 items-center justify-center px-4 lg:px-8 relative">
+                        <div ref={desktopSearchRef} className="hidden lg:flex flex-1 items-center justify-center px-4 lg:px-8 relative">
                             <form onSubmit={handleSearch} className="w-full max-w-md">
                                 <div className="relative">
                   <span className="absolute inset-y-0 left-0 flex items-center pl-3">
@@ -323,41 +320,34 @@ const Header: React.FC = () => {
                         <div className="flex items-center space-x-2 sm:space-x-4">
                             <button
                                 onClick={() => setMobileSearchOpen(true)}
-                                className="md:hidden text-white hover:text-primary-hover transition-colors p-2 rounded-full hover:bg-gray-700"
+                                className="lg:hidden text-white hover:text-primary-hover transition-colors p-2 rounded-full hover:bg-gray-700"
                                 aria-label="Search"
                                 title="Search"
                             >
                                 {React.cloneElement<React.SVGProps<SVGSVGElement>>(ICONS.search, { className: "h-6 w-6" })}
                             </button>
-                            {(isAdmin || isVendor) && (
-                                <NavLink
-                                    to={isAdmin ? "/admin" : "/vendor"}
-                                    className="md:hidden text-white hover:text-primary-hover transition-colors p-2 rounded-full hover:bg-gray-700"
-                                    title="Dashboard"
-                                >
-                                    {React.cloneElement<React.SVGProps<SVGSVGElement>>(ICONS.edit, { className: "h-6 w-6" })}
-                                </NavLink>
-                            )}
                             <ThemeToggle />
-                            {currentUser && (
-                                <NavLink to="/wishlist" className="relative text-white hover:text-primary-hover transition-colors" title="My Wishlist">
-                                    {ICONS.heartOutline}
-                                    {wishlistCount > 0 && (
+                            <div className="hidden lg:flex items-center space-x-4">
+                                {currentUser && (
+                                    <NavLink to="/wishlist" className="relative text-white hover:text-primary-hover transition-colors" title="My Wishlist">
+                                        {ICONS.heartOutline}
+                                        {wishlistCount > 0 && (
+                                            <span className="absolute -top-2 -right-2 bg-secondary text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                            {wishlistCount}
+                            </span>
+                                        )}
+                                    </NavLink>
+                                )}
+                                <NavLink to="/cart" className="relative text-white hover:text-primary-hover transition-colors">
+                                    {ICONS.shoppingCart}
+                                    {cartCount > 0 && (
                                         <span className="absolute -top-2 -right-2 bg-secondary text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
-                      {wishlistCount}
-                    </span>
+                            {cartCount}
+                        </span>
                                     )}
                                 </NavLink>
-                            )}
-                            <NavLink to="/cart" className="relative text-white hover:text-primary-hover transition-colors">
-                                {ICONS.shoppingCart}
-                                {cartCount > 0 && (
-                                    <span className="absolute -top-2 -right-2 bg-secondary text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
-                    {cartCount}
-                  </span>
-                                )}
-                            </NavLink>
-                            <div className="hidden md:block relative" ref={userMenuRef}>
+                            </div>
+                            <div className="hidden lg:block relative" ref={userMenuRef}>
                                 {currentUser ? (
                                     <button onClick={() => setUserMenuOpen(!isUserMenuOpen)} className="flex items-center text-white focus:outline-none">
                                         {ICONS.user}
@@ -400,35 +390,14 @@ const Header: React.FC = () => {
                 {/* Mobile Menu */}
                 <div ref={mobileMenuRef} className={`lg:hidden ${isMobileMenuOpen ? 'block' : 'hidden'} absolute top-full left-0 w-full bg-dark-gray dark:bg-gray-800 z-30 animate-fade-in`}>
                     <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
-                        <div>
-                            <button
-                                onClick={() => setMobileCategoryOpen(prev => !prev)}
-                                className="w-full flex justify-between items-center px-3 py-2 rounded-md text-base font-medium text-gray-300 hover:bg-gray-700 hover:text-white"
-                            >
-                                <span>Categories</span>
-                                {React.cloneElement<React.SVGProps<SVGSVGElement>>(ICONS.chevronDown, { className: `h-5 w-5 ml-1 transition-transform duration-200 ${isMobileCategoryOpen ? 'rotate-180' : ''}`})}
-                            </button>
-                            {isMobileCategoryOpen && (
-                                <div className="pl-4 mt-1 space-y-1 border-l-2 border-gray-600">
-                                    {categories.map(category => (
-                                        <NavLink
-                                            key={category}
-                                            to={`/category/${encodeURIComponent(category)}`}
-                                            onClick={closeAllMenus}
-                                            className={({ isActive }) => `block px-3 py-2 rounded-md text-sm font-medium ${isActive ? 'bg-primary text-white' : 'text-gray-400 hover:bg-gray-700 hover:text-white'}`}
-                                        >
-                                            {category}
-                                        </NavLink>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
-
                         {(isAdmin || isVendor) && (
                             <NavLink to={isAdmin ? '/admin' : '/vendor'} onClick={closeAllMenus} className={mobileNavLinkClass}>
                                 Dashboard
                             </NavLink>
                         )}
+                        <NavLink to="/contact" onClick={closeAllMenus} className={mobileNavLinkClass}>
+                            Contact Us
+                        </NavLink>
                         <div className="border-t border-gray-700 pt-4 mt-4">
                             {currentUser ? (
                                 <>
@@ -460,7 +429,7 @@ const Header: React.FC = () => {
             <LoginModal isOpen={isLoginModalOpen} onClose={() => setLoginModalOpen(false)} />
 
             {/* Mobile Search Overlay */}
-            <div className={`fixed inset-0 bg-gray-900 bg-opacity-95 z-50 p-4 flex-col animate-fade-in md:hidden ${isMobileSearchOpen ? 'flex' : 'hidden'}`} >
+            <div className={`fixed inset-0 bg-gray-900 bg-opacity-95 z-50 p-4 flex-col animate-fade-in lg:hidden ${isMobileSearchOpen ? 'flex' : 'hidden'}`} >
                 <div className="flex justify-end mb-4 flex-shrink-0">
                     <button onClick={() => setMobileSearchOpen(false)} className="text-white p-2">
                         {React.cloneElement<React.SVGProps<SVGSVGElement>>(ICONS.x, { className: "h-8 w-8" })}
