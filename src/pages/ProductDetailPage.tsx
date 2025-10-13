@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useData } from '../hooks/useData';
@@ -9,6 +8,7 @@ import { ICONS } from '../constants';
 import Spinner from '../components/Spinner';
 import StarRating from '../components/StarRating';
 import { useToaster } from '../hooks/useToaster';
+import ContactVendorModal from '../components/ContactVendorModal';
 
 
 const ProductDetailPage: React.FC = () => {
@@ -23,6 +23,7 @@ const ProductDetailPage: React.FC = () => {
     const [mainImage, setMainImage] = useState('');
     const [isAdding, setIsAdding] = useState(false);
     const [selectedOptions, setSelectedOptions] = useState<{ [key: string]: string }>({});
+    const [isContactModalOpen, setIsContactModalOpen] = useState(false);
 
     const [newRating, setNewRating] = useState(0);
     const [newComment, setNewComment] = useState('');
@@ -187,6 +188,14 @@ const ProductDetailPage: React.FC = () => {
         }
     }
 
+    const handleStartChat = () => {
+        if (!isAuthenticated) {
+            addToast('Please log in to contact a vendor.', 'info');
+            return;
+        }
+        setIsContactModalOpen(true);
+    };
+
     const allOptionsSelected = hasVariants ? product.options?.every(opt => selectedOptions[opt.name]) : true;
     const productImages = product.images?.length > 0 ? product.images : [`https://picsum.photos/seed/${product.id}/600/400`];
     const currentImage = mainImage || productImages[0];
@@ -269,10 +278,23 @@ const ProductDetailPage: React.FC = () => {
                                     </div>
                                 </div>
                                 <div className="space-y-2">
-                                    <button className="w-full bg-primary text-white font-bold py-3 rounded-lg hover:bg-primary-hover transition-colors text-lg">
+                                    <a
+                                        href={`tel:${vendor.mobileNumber}`}
+                                        className={`w-full block text-center bg-primary text-white font-bold py-3 rounded-lg text-lg ${
+                                            vendor.mobileNumber
+                                                ? 'hover:bg-primary-hover transition-colors'
+                                                : 'bg-gray-400 dark:bg-gray-600 cursor-not-allowed opacity-70'
+                                        }`}
+                                        onClick={(e) => {
+                                            if (!vendor.mobileNumber) e.preventDefault();
+                                        }}
+                                        aria-disabled={!vendor.mobileNumber}
+                                    >
                                         {vendor.mobileNumber || 'Contact not available'}
-                                    </button>
-                                    <button className="w-full border border-primary text-primary font-bold py-3 rounded-lg hover:bg-primary/10 transition-colors flex items-center justify-center gap-2">
+                                    </a>
+                                    <button
+                                        onClick={handleStartChat}
+                                        className="w-full border border-primary text-primary font-bold py-3 rounded-lg hover:bg-primary/10 transition-colors flex items-center justify-center gap-2">
                                         {React.cloneElement(ICONS.chat, { className: 'h-5 w-5' })}
                                         Start chat
                                     </button>
@@ -395,6 +417,14 @@ const ProductDetailPage: React.FC = () => {
                     </div>
                 </div>
             </div>
+            {vendor && (
+                <ContactVendorModal
+                    isOpen={isContactModalOpen}
+                    onClose={() => setIsContactModalOpen(false)}
+                    vendorName={vendor.businessName}
+                    defaultSubject={`Question about: ${product.title}`}
+                />
+            )}
         </>
     );
 };
