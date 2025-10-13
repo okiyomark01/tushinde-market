@@ -11,13 +11,17 @@
             theme: {
                 extend: {
                     colors: {
-                        'primary': '#4f46e5',
-                        'primary-hover': '#4338ca',
-                        'secondary': '#10b981',
-                        'secondary-hover': '#059669',
+                        'primary': '#10b981',        // Emerald 500
+                        'primary-hover': '#059669',  // Emerald 600
+                        'secondary': '#f59e0b',      // Amber 500
+                        'secondary-hover': '#d97706',// Amber 600
                         'light-gray': '#f3f4f6',
                         'medium-gray': '#9ca3af',
-                        'dark-gray': '#1f2937',
+                        'dark-gray': '#054238',
+                        gray: {
+                            800: '#054238', // Dark green for surfaces (cards, header)
+                            900: '#062821', // Very dark green for body background
+                        }
                     },
                     animation: {
                         'fade-in': 'fadeIn 0.5s ease-in-out',
