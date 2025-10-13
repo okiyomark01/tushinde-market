@@ -28,6 +28,9 @@ export const MOCK_USERS_BASE: (User | Vendor)[] = [
         logo: 'https://picsum.photos/seed/gadgets-logo/200',
         description: 'Your one-stop shop for the latest and greatest electronics.',
         status: VendorStatus.APPROVED,
+        mobileNumber: '0740767048',
+        isVerified: true,
+        memberSince: new Date('2024-04-15T10:00:00Z'),
     },
     {
         id: 'vendor_2',
@@ -39,6 +42,7 @@ export const MOCK_USERS_BASE: (User | Vendor)[] = [
         logo: 'https://picsum.photos/seed/books-logo/200',
         description: 'Find your next favorite read with us.',
         status: VendorStatus.PENDING,
+        memberSince: new Date('2024-07-20T10:00:00Z'),
     },
     {
         id: 'vendor_3',
@@ -50,6 +54,7 @@ export const MOCK_USERS_BASE: (User | Vendor)[] = [
         logo: 'https://picsum.photos/seed/fashion-logo/200',
         description: 'Trendy apparel for every season.',
         status: VendorStatus.SUSPENDED,
+        memberSince: new Date('2023-01-10T10:00:00Z'),
     },
     {
         id: 'vendor_4',
@@ -61,6 +66,9 @@ export const MOCK_USERS_BASE: (User | Vendor)[] = [
         logo: 'https://picsum.photos/seed/home-logo/200',
         description: 'Everything you need to make your house a home.',
         status: VendorStatus.APPROVED,
+        mobileNumber: '0712345679',
+        isVerified: true,
+        memberSince: new Date('2023-11-05T10:00:00Z'),
     },
     {
         id: 'vendor_5',
@@ -72,6 +80,9 @@ export const MOCK_USERS_BASE: (User | Vendor)[] = [
         logo: 'https://picsum.photos/seed/style-logo/200',
         description: 'The peak of modern fashion.',
         status: VendorStatus.APPROVED,
+        mobileNumber: '0723456780',
+        isVerified: false,
+        memberSince: new Date('2024-06-01T10:00:00Z'),
     },
     {
         id: 'vendor_6',
@@ -83,6 +94,9 @@ export const MOCK_USERS_BASE: (User | Vendor)[] = [
         logo: 'https://picsum.photos/seed/booknook-logo/200',
         description: 'Curated collections for avid readers.',
         status: VendorStatus.APPROVED,
+        mobileNumber: '0734567891',
+        isVerified: true,
+        memberSince: new Date('2022-08-22T10:00:00Z'),
     }
 ];
 
@@ -105,7 +119,7 @@ export const MOCK_PRODUCTS: Product[] = [
         price: 199.99,
         stock: 50,
         category: 'Electronics',
-        images: ['https://picsum.photos/seed/QuantumWirelessHeadphones/600/400', 'https://picsum.photos/seed/WirelessHeadphonesLifestyle/600/400', 'https://picsum.photos/seed/HeadphonesOnDesk/600/400'],
+        images: ['https://picsum.photos/seed/QuantumHeadphonesV2/600/400', 'https://picsum.photos/seed/HeadphonesLifestyleV2/600/400', 'https://picsum.photos/seed/DeskHeadphonesV2/600/400'],
         isFeatured: true,
     },
     {
@@ -116,7 +130,7 @@ export const MOCK_PRODUCTS: Product[] = [
         price: 89.50,
         stock: 120,
         category: 'Electronics',
-        images: ['https://picsum.photos/seed/SmartWatchTracker/600/400', 'https://picsum.photos/seed/FitnessTrackerAppScreen/600/400'],
+        images: ['https://picsum.photos/seed/SmartTrackerV2/600/400', 'https://picsum.photos/seed/FitnessAppV2/600/400'],
     },
     {
         id: 'prod_3',
@@ -126,7 +140,7 @@ export const MOCK_PRODUCTS: Product[] = [
         price: 24.99,
         stock: 200,
         category: 'Home & Kitchen',
-        images: ['https://picsum.photos/seed/AromaticCandle/600/400'],
+        images: ['https://picsum.photos/seed/SoyCandleV2/600/400'],
     },
     {
         id: 'prod_4',
@@ -136,7 +150,7 @@ export const MOCK_PRODUCTS: Product[] = [
         price: 45.00,
         stock: 75,
         category: 'Home & Kitchen',
-        images: ['https://picsum.photos/seed/BambooCaddy/600/400', 'https://picsum.photos/seed/RelaxingBathWithCaddy/600/400'],
+        images: ['https://picsum.photos/seed/BathCaddyV2/600/400', 'https://picsum.photos/seed/RelaxingBathV2/600/400'],
     },
     {
         id: 'prod_5',
