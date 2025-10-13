@@ -335,7 +335,7 @@ export const MOCK_REVIEWS: Review[] = [
 
 export const MOCK_ORDERS: Order[] = [
     {
-        id: 'order_1',
+        id: 'TM-240510-K4J8',
         customerId: 'user_customer_1',
         items: [
             { productId: 'prod_1', quantity: 1, price: 199.99 },
@@ -351,7 +351,7 @@ export const MOCK_ORDERS: Order[] = [
         customerMobileNumber: '0712345678',
     },
     {
-        id: 'order_2',
+        id: 'TM-240615-L2P1',
         customerId: 'user_customer_1',
         items: [{ productId: 'prod_4', quantity: 1, price: 45.00 }],
         total: 45.00,
@@ -364,7 +364,7 @@ export const MOCK_ORDERS: Order[] = [
         customerMobileNumber: '0712345678',
     },
     {
-        id: 'order_3',
+        id: 'TM-240620-M9N3',
         customerId: 'user_customer_1',
         items: [{ productId: 'prod_2', quantity: 1, price: 89.50 }],
         total: 89.50,

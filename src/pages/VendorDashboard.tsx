@@ -4,7 +4,7 @@ import { useAuth } from '../hooks/useAuth';
 import { useData } from '../hooks/useData';
 import { OrderStatus, VendorStatus } from '../types';
 import type { Product, Order, Vendor } from '../types';
-import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, Legend, CartesianGrid, BarChart, Bar } from 'recharts';
+import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Legend, CartesianGrid } from 'recharts';
 import ProductFormModal from '../components/ProductFormModal';
 import { useToaster } from '../hooks/useToaster';
 import { ICONS } from '../constants';
@@ -20,12 +20,33 @@ const fileToBase64 = (file: File): Promise<string> => {
     });
 };
 
+interface CustomTooltipProps {
+    active?: boolean;
+    payload?: Array<{ value: number }>;
+    label?: string;
+}
+
+const CustomTooltip = ({ active, payload, label }: CustomTooltipProps) => {
+    if (active && payload && payload.length) {
+        return (
+            <div className="bg-white dark:bg-gray-700 p-2 border border-gray-200 dark:border-gray-600 rounded shadow-lg">
+                <p className="font-bold text-gray-800 dark:text-gray-200">{label}</p>
+                <p className="text-sm text-primary">{`Sales: Ksh ${payload[0].value.toFixed(2)}`}</p>
+            </div>
+        );
+    }
+    return null;
+};
+
+
 const VendorDashboard: React.FC = () => {
     const { isVendor, currentUser, isAuthenticated, updateCurrentUser } = useAuth();
-    const { getProductsByVendorId, orders, addProduct, updateProduct, deleteProduct, updateUser } = useData();
+    const { getProductsByVendorId, orders, addProduct, updateProduct, deleteProduct, updateUser, updateOrder } = useData();
     const [activeTab, setActiveTab] = useState('dashboard');
     const [isProductModalOpen, setIsProductModalOpen] = useState(false);
     const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+    const [editingOrder, setEditingOrder] = useState<Order | null>(null);
+    const [orderFormData, setOrderFormData] = useState<{ status: OrderStatus; trackingNumber: string; }>({ status: OrderStatus.PENDING, trackingNumber: '' });
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [topSellingPeriod, setTopSellingPeriod] = useState<'today' | 'week' | 'month'>('week');
     const { addToast } = useToaster();
@@ -37,11 +58,11 @@ const VendorDashboard: React.FC = () => {
         businessName: vendor?.businessName || '',
         description: vendor?.description || '',
         logo: vendor?.logo || '',
+        mobileNumber: vendor?.mobileNumber || '',
     });
     const [isSavingProfile, setIsSavingProfile] = useState(false);
 
     const axisColor = theme === 'dark' ? '#9ca3af' : '#6b7280';
-    const tooltipContentStyle = theme === 'dark' ? { backgroundColor: '#1f2937', color: '#f3f4f6', border: '1px solid #374151' } : { backgroundColor: '#ffffff' };
     const legendStyle = theme === 'dark' ? { color: '#d1d5db' } : {};
 
     useEffect(() => {
@@ -50,9 +71,19 @@ const VendorDashboard: React.FC = () => {
                 businessName: vendor.businessName,
                 description: vendor.description,
                 logo: vendor.logo,
+                mobileNumber: vendor.mobileNumber || '',
             });
         }
     }, [currentUser]);
+
+    useEffect(() => {
+        if (editingOrder) {
+            setOrderFormData({
+                status: editingOrder.status,
+                trackingNumber: editingOrder.trackingNumber || ''
+            });
+        }
+    }, [editingOrder]);
 
 
     const vendorProducts = useMemo(() => {
@@ -66,7 +97,10 @@ const VendorDashboard: React.FC = () => {
     }, [vendor, orders]);
 
     const salesData = useMemo(() => {
+        const monthOrder = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
         const monthlySales: { [key: string]: number } = {};
+        monthOrder.forEach(m => monthlySales[m] = 0);
+
         vendorOrders.forEach(order => {
             if (order.status === OrderStatus.COMPLETED) {
                 const month = order.createdAt.toLocaleString('default', { month: 'short' });
@@ -76,8 +110,10 @@ const VendorDashboard: React.FC = () => {
                 monthlySales[month] = (monthlySales[month] || 0) + vendorItemsTotal;
             }
         });
-        return Object.entries(monthlySales).map(([name, sales]) => ({ name, sales: sales }));
+        return monthOrder.map(month => ({ name: month, sales: monthlySales[month] }));
     }, [vendorOrders, vendorProducts]);
+
+    const hasSalesData = useMemo(() => salesData.some(d => d.sales > 0), [salesData]);
 
     const topSellingData = useMemo(() => {
         if (!vendor) return [];
@@ -179,6 +215,7 @@ const VendorDashboard: React.FC = () => {
             businessName: profileData.businessName,
             description: profileData.description,
             logo: profileData.logo,
+            mobileNumber: profileData.mobileNumber,
         };
 
         // Simulate API call
@@ -188,6 +225,23 @@ const VendorDashboard: React.FC = () => {
             setIsSavingProfile(false);
             addToast('Profile updated successfully!', 'success');
         }, 1000);
+    };
+
+    const handleOrderUpdate = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (editingOrder) {
+            updateOrder(editingOrder.id, {
+                status: orderFormData.status,
+                trackingNumber: orderFormData.trackingNumber,
+            });
+            addToast('Order updated successfully!', 'success');
+            setEditingOrder(null);
+        }
+    };
+
+    const handleOrderFormChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+        const { name, value } = e.target;
+        setOrderFormData(prev => ({ ...prev, [name]: value }));
     };
 
 
@@ -271,16 +325,28 @@ const VendorDashboard: React.FC = () => {
                         </div>
                         <div className="bg-white dark:bg-gray-800 p-4 sm:p-6 rounded-lg shadow-md">
                             <h3 className="font-bold text-base sm:text-lg mb-4 dark:text-white">Monthly Sales (Completed Orders)</h3>
-                            <ResponsiveContainer width="100%" height={250}>
-                                <LineChart data={salesData} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
-                                    <CartesianGrid strokeDasharray="3 3" stroke={theme === 'dark' ? '#374151' : '#e5e7eb'} />
-                                    <XAxis dataKey="name" stroke={axisColor} fontSize={11}/>
-                                    <YAxis stroke={axisColor} fontSize={11} />
-                                    <Tooltip formatter={(value: number) => `Ksh ${value.toFixed(2)}`} contentStyle={tooltipContentStyle} />
-                                    <Legend wrapperStyle={legendStyle} />
-                                    <Line type="monotone" dataKey="sales" stroke="#4f46e5" strokeWidth={2} activeDot={{ r: 8 }} />
-                                </LineChart>
-                            </ResponsiveContainer>
+                            {hasSalesData ? (
+                                <ResponsiveContainer width="100%" height={250}>
+                                    <BarChart data={salesData} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
+                                        <defs>
+                                            <linearGradient id="colorSales" x1="0" y1="0" x2="0" y2="1">
+                                                <stop offset="5%" stopColor="#10b981" stopOpacity={0.8}/>
+                                                <stop offset="95%" stopColor="#10b981" stopOpacity={0.1}/>
+                                            </linearGradient>
+                                        </defs>
+                                        <CartesianGrid strokeDasharray="3 3" stroke={theme === 'dark' ? '#374151' : '#e5e7eb'} />
+                                        <XAxis dataKey="name" stroke={axisColor} fontSize={11}/>
+                                        <YAxis stroke={axisColor} fontSize={11} />
+                                        <Tooltip content={<CustomTooltip />} cursor={{fill: 'rgba(16, 185, 129, 0.1)'}} />
+                                        <Legend wrapperStyle={legendStyle} />
+                                        <Bar dataKey="sales" fill="url(#colorSales)" radius={[4, 4, 0, 0]} />
+                                    </BarChart>
+                                </ResponsiveContainer>
+                            ) : (
+                                <div className="flex items-center justify-center h-[250px] text-gray-500 dark:text-gray-400">
+                                    No sales data available.
+                                </div>
+                            )}
                         </div>
                         <div className="bg-white dark:bg-gray-800 p-4 sm:p-6 rounded-lg shadow-md">
                             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-2">
@@ -297,7 +363,7 @@ const VendorDashboard: React.FC = () => {
                                         <CartesianGrid strokeDasharray="3 3" stroke={theme === 'dark' ? '#374151' : '#e5e7eb'} />
                                         <XAxis type="number" allowDecimals={false} stroke={axisColor} fontSize={11} />
                                         <YAxis type="category" dataKey="name" width={100} stroke={axisColor} fontSize={11} />
-                                        <Tooltip cursor={{fill: 'rgba(243, 244, 246, 0.5)'}} contentStyle={tooltipContentStyle}/>
+                                        <Tooltip content={<CustomTooltip />} cursor={{fill: 'rgba(243, 244, 246, 0.5)'}}/>
                                         <Legend wrapperStyle={legendStyle}/>
                                         <Bar dataKey="quantity" name="Units Sold" fill="#10b981" radius={[0, 4, 4, 0]}/>
                                     </BarChart>
@@ -406,6 +472,11 @@ const VendorDashboard: React.FC = () => {
                                         <p className="text-gray-500 dark:text-gray-400">{order.createdAt.toLocaleDateString()}</p>
                                         <p className="dark:text-white font-semibold">Ksh {order.total.toFixed(2)}</p>
                                     </div>
+                                    <div className="flex justify-end pt-2 border-t dark:border-gray-700">
+                                        <button onClick={() => setEditingOrder(order)} className="text-sm font-medium text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300 flex items-center gap-1">
+                                            {ICONS.edit} Edit Order
+                                        </button>
+                                    </div>
                                 </div>
                             ))}
                         </div>
@@ -418,15 +489,21 @@ const VendorDashboard: React.FC = () => {
                                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">Date</th>
                                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">Total</th>
                                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">Status</th>
+                                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">Actions</th>
                                 </tr>
                                 </thead>
                                 <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
                                 {vendorOrders.map((order: Order) => (
                                     <tr key={order.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/50">
-                                        <td className="px-6 py-4 whitespace-nowrap font-mono text-sm dark:text-gray-300">{order.id.substring(0, 12)}...</td>
+                                        <td className="px-6 py-4 whitespace-nowrap font-mono text-sm dark:text-gray-300">{order.id}</td>
                                         <td className="px-6 py-4 whitespace-nowrap dark:text-gray-300">{order.createdAt.toLocaleDateString()}</td>
                                         <td className="px-6 py-4 whitespace-nowrap dark:text-gray-300">Ksh {order.total.toFixed(2)}</td>
                                         <td className="px-6 py-4 whitespace-nowrap"><span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full capitalize ${order.status === OrderStatus.COMPLETED ? 'bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300' : order.status === OrderStatus.PENDING ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/50 dark:text-yellow-300' : order.status === OrderStatus.SHIPPED ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300' : 'bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-300'}`}>{order.status}</span></td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                            <button onClick={() => setEditingOrder(order)} className="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300 flex items-center gap-1">
+                                                {ICONS.edit} Edit
+                                            </button>
+                                        </td>
                                     </tr>
                                 ))}
                                 </tbody>
@@ -453,6 +530,10 @@ const VendorDashboard: React.FC = () => {
                                 <input type="text" id="businessName" name="businessName" value={profileData.businessName} onChange={handleProfileDataChange} required className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary focus:border-primary text-gray-900 bg-white dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
                             </div>
                             <div>
+                                <label htmlFor="mobileNumber" className="block text-sm font-medium text-gray-700 dark:text-gray-300">Contact Number</label>
+                                <input type="tel" id="mobileNumber" name="mobileNumber" value={profileData.mobileNumber} onChange={handleProfileDataChange} placeholder="e.g. 0712345678" required className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary focus:border-primary text-gray-900 bg-white dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
+                            </div>
+                            <div>
                                 <label htmlFor="description" className="block text-sm font-medium text-gray-700 dark:text-gray-300">Business Description</label>
                                 <textarea id="description" name="description" value={profileData.description} onChange={handleProfileDataChange} required rows={4} className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary focus:border-primary text-gray-900 bg-white dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
                             </div>
@@ -470,52 +551,101 @@ const VendorDashboard: React.FC = () => {
     };
 
     return (
-        <div className="flex flex-col md:flex-row gap-6 min-h-[calc(100vh-150px)] animate-fade-in">
-            {/* Mobile Overlay */}
-            {isMenuOpen && <div onClick={() => setIsMenuOpen(false)} className="fixed inset-0 bg-black bg-opacity-50 z-20 md:hidden" />}
+        <>
+            <div className="flex flex-col md:flex-row gap-6 min-h-[calc(100vh-150px)] animate-fade-in">
+                {/* Mobile Overlay */}
+                {isMenuOpen && <div onClick={() => setIsMenuOpen(false)} className="fixed inset-0 bg-black bg-opacity-50 z-20 md:hidden" />}
 
-            <aside className={`fixed top-0 left-0 h-full w-60 bg-white dark:bg-gray-800 p-4 shadow-lg z-30 transform transition-transform duration-300 ease-in-out 
+                <aside className={`fixed top-0 left-0 h-full w-60 bg-white dark:bg-gray-800 p-4 pt-20 md:pt-4 shadow-lg z-30 transform transition-transform duration-300 ease-in-out 
                          md:relative md:h-auto md:w-60 md:shadow-md md:rounded-lg md:translate-x-0 
                          ${isMenuOpen ? 'translate-x-0' : '-translate-x-full'}`}>
-                <div className="flex items-center gap-3 mb-4 border-b dark:border-gray-700 pb-3">
-                    <img src={vendor.logo} alt="" className="w-12 h-12 rounded-full object-cover" />
-                    <div>
-                        <h2 className="text-md font-bold text-dark-gray dark:text-white leading-tight">{vendor.businessName}</h2>
-                        <p className="text-xs text-gray-500 dark:text-gray-400">Vendor Panel</p>
+                    <div className="flex items-center gap-3 mb-4 border-b dark:border-gray-700 pb-3">
+                        <img src={vendor.logo} alt="" className="w-12 h-12 rounded-full object-cover" />
+                        <div>
+                            <h2 className="text-md font-bold text-dark-gray dark:text-white leading-tight">{vendor.businessName}</h2>
+                            <p className="text-xs text-gray-500 dark:text-gray-400">Vendor Panel</p>
+                        </div>
+                        <button onClick={() => setIsMenuOpen(false)} className="md:hidden ml-auto text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-white">
+                            {ICONS.x}
+                        </button>
                     </div>
-                    <button onClick={() => setIsMenuOpen(false)} className="md:hidden ml-auto text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-white">
-                        {ICONS.x}
-                    </button>
-                </div>
-                <nav className="space-y-2">
-                    <SidebarLink tabName="dashboard" label="Dashboard" icon={ICONS.dashboard} />
-                    <SidebarLink tabName="products" label="Manage Products" icon={ICONS.package} />
-                    <SidebarLink tabName="orders" label="View Orders" icon={ICONS.shoppingCart} />
-                    <SidebarLink tabName="profile" label="My Profile" icon={ICONS.profile} />
-                </nav>
-            </aside>
+                    <nav className="space-y-2">
+                        <SidebarLink tabName="dashboard" label="Dashboard" icon={ICONS.dashboard} />
+                        <SidebarLink tabName="products" label="Manage Products" icon={ICONS.package} />
+                        <SidebarLink tabName="orders" label="View Orders" icon={ICONS.shoppingCart} />
+                        <SidebarLink tabName="profile" label="My Profile" icon={ICONS.profile} />
+                    </nav>
+                </aside>
 
-            <main className="flex-1">
-                <div className="flex justify-between items-center mb-6">
-                    <h1 className="text-3xl font-bold text-dark-gray dark:text-white">{tabTitles[activeTab]}</h1>
-                    <button
-                        onClick={() => setIsMenuOpen(true)}
-                        className="p-2 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 text-dark-gray dark:text-gray-300 md:hidden"
-                        aria-label="Open menu"
-                    >
-                        {ICONS.menu}
-                    </button>
-                </div>
-                {renderContent()}
-            </main>
+                <main className="flex-1">
+                    <div className="flex justify-between items-center mb-6">
+                        <h1 className="text-3xl font-bold text-dark-gray dark:text-white">{tabTitles[activeTab]}</h1>
+                        <button
+                            onClick={() => setIsMenuOpen(true)}
+                            className="p-2 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 text-dark-gray dark:text-gray-300 md:hidden"
+                            aria-label="Open menu"
+                        >
+                            {ICONS.menu}
+                        </button>
+                    </div>
+                    {renderContent()}
+                </main>
 
-            <ProductFormModal
-                isOpen={isProductModalOpen}
-                onClose={() => setIsProductModalOpen(false)}
-                productToEdit={editingProduct}
-                onSubmit={handleProductSubmit}
-            />
-        </div>
+                <ProductFormModal
+                    isOpen={isProductModalOpen}
+                    onClose={() => setIsProductModalOpen(false)}
+                    productToEdit={editingProduct}
+                    onSubmit={handleProductSubmit}
+                />
+            </div>
+            {editingOrder && (
+                <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center animate-fade-in" onClick={() => setEditingOrder(null)}>
+                    <div className="bg-white dark:bg-dark-gray rounded-lg shadow-xl p-8 w-full max-w-lg" onClick={e => e.stopPropagation()}>
+                        <div className="flex justify-between items-center mb-6">
+                            <h2 className="text-2xl font-bold text-dark-gray dark:text-white">Edit Order</h2>
+                            <button onClick={() => setEditingOrder(null)} className="text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white">{ICONS.x}</button>
+                        </div>
+                        <form onSubmit={handleOrderUpdate} className="space-y-4">
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Order ID</label>
+                                <p className="font-mono text-sm text-gray-500 dark:text-gray-400 mt-1">{editingOrder.id}</p>
+                            </div>
+                            <div>
+                                <label htmlFor="status" className="block text-sm font-medium text-gray-700 dark:text-gray-300">Order Status</label>
+                                <select
+                                    id="status"
+                                    name="status"
+                                    value={orderFormData.status}
+                                    onChange={handleOrderFormChange}
+                                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary focus:border-primary text-gray-900 bg-white dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                                >
+                                    <option value={OrderStatus.PENDING}>Pending</option>
+                                    <option value={OrderStatus.SHIPPED}>Shipped</option>
+                                    <option value={OrderStatus.COMPLETED}>Completed</option>
+                                    <option value={OrderStatus.CANCELLED}>Cancelled</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label htmlFor="trackingNumber" className="block text-sm font-medium text-gray-700 dark:text-gray-300">Tracking Number</label>
+                                <input
+                                    type="text"
+                                    id="trackingNumber"
+                                    name="trackingNumber"
+                                    value={orderFormData.trackingNumber}
+                                    onChange={handleOrderFormChange}
+                                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary focus:border-primary text-gray-900 bg-white dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                                    placeholder="Enter tracking number..."
+                                />
+                            </div>
+                            <div className="flex justify-end space-x-3 pt-4">
+                                <button type="button" onClick={() => setEditingOrder(null)} className="bg-gray-200 text-gray-800 font-bold py-2 px-4 rounded-lg hover:bg-gray-300 dark:bg-gray-600 dark:hover:bg-gray-500 dark:text-gray-200">Cancel</button>
+                                <button type="submit" className="bg-primary hover:bg-primary-hover text-white font-bold py-2 px-4 rounded-lg">Save Changes</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
+        </>
     );
 };
 
