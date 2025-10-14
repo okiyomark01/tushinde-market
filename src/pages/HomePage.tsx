@@ -184,24 +184,28 @@ const HomePage: React.FC = () => {
 
     return (
         <div className="space-y-8 animate-fade-in">
-            <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md flex flex-col sm:flex-row justify-between items-center gap-4">
-                <div>
-                    <h1 className="text-3xl font-bold text-dark-gray dark:text-white mb-2">Welcome to Tushinde Market</h1>
+            <div className="bg-white dark:bg-gray-800 p-4 md:p-6 rounded-lg shadow-md flex flex-col md:flex-row justify-between items-center gap-4">
+                <div className="text-center md:text-left">
+                    <h1 className="text-2xl md:text-3xl font-bold text-dark-gray dark:text-white mb-2">Welcome to Tushinde Market</h1>
                     <p className="text-medium-gray dark:text-gray-300">Discover unique products from trusted vendors around the world.</p>
                 </div>
                 <Link
                     to="/register"
-                    className="block bg-secondary hover:bg-secondary-hover text-white font-bold rounded-lg transition-colors w-40 overflow-hidden flex-shrink-0"
+                    className="block bg-secondary hover:bg-secondary-hover text-white font-bold rounded-lg transition-colors w-full md:w-48 overflow-hidden flex-shrink-0"
                     aria-label="Become a vendor, animated link"
                 >
-                    <div className="flex whitespace-nowrap">
-                        <div className="animate-marquee flex-shrink-0 flex items-center py-3">
+                    <div className="flex whitespace-nowrap animate-marquee">
+                        <div className="flex-shrink-0 flex items-center py-3">
                             <span className="px-4">Become a Vendor</span>
-                            <span className="px-4">&bull;</span>
+                            <span className="font-bold px-2">&bull;</span>
+                            <span className="px-4">Become a Vendor</span>
+                            <span className="font-bold px-2">&bull;</span>
                         </div>
-                        <div className="animate-marquee flex-shrink-0 flex items-center py-3" aria-hidden="true">
+                        <div className="flex-shrink-0 flex items-center py-3" aria-hidden="true">
                             <span className="px-4">Become a Vendor</span>
-                            <span className="px-4">&bull;</span>
+                            <span className="font-bold px-2">&bull;</span>
+                            <span className="px-4">Become a Vendor</span>
+                            <span className="font-bold px-2">&bull;</span>
                         </div>
                     </div>
                 </Link>
