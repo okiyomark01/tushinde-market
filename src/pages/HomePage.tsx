@@ -194,27 +194,24 @@ const HomePage: React.FC = () => {
                     className="block bg-secondary hover:bg-secondary-hover text-white font-bold rounded-full transition-colors w-full md:w-48 overflow-hidden flex-shrink-0"
                     aria-label="Become a vendor, animated link"
                 >
-                    <div className="flex whitespace-nowrap animate-marquee">
-                        <div className="flex-shrink-0 flex items-center py-3">
-                            <span className="px-4">Become a Vendor</span>
-                            <span className="font-bold px-2">&bull;</span>
-                            <span className="px-4">Become a Vendor</span>
-                            <span className="font-bold px-2">&bull;</span>
-                            <span className="px-4">Become a Vendor</span>
-                            <span className="font-bold px-2">&bull;</span>
-                            <span className="px-4">Become a Vendor</span>
-                            <span className="font-bold px-2">&bull;</span>
-                        </div>
-                        <div className="flex-shrink-0 flex items-center py-3" aria-hidden="true">
-                            <span className="px-4">Become a Vendor</span>
-                            <span className="font-bold px-2">&bull;</span>
-                            <span className="px-4">Become a Vendor</span>
-                            <span className="font-bold px-2">&bull;</span>
-                            <span className="px-4">Become a Vendor</span>
-                            <span className="font-bold px-2">&bull;</span>
-                            <span className="px-4">Become a Vendor</span>
-                            <span className="font-bold px-2">&bull;</span>
-                        </div>
+                    <div className="flex items-center py-2 animate-marquee whitespace-nowrap">
+                        <span className="px-4">Become a Vendor</span>
+                        <span className="font-bold px-2">&bull;</span>
+                        <span className="px-4">Become a Vendor</span>
+                        <span className="font-bold px-2">&bull;</span>
+                        <span className="px-4">Become a Vendor</span>
+                        <span className="font-bold px-2">&bull;</span>
+                        <span className="px-4">Become a Vendor</span>
+                        <span className="font-bold px-2">&bull;</span>
+                        {/* Duplicate for seamless animation */}
+                        <span className="px-4" aria-hidden="true">Become a Vendor</span>
+                        <span className="font-bold px-2" aria-hidden="true">&bull;</span>
+                        <span className="px-4" aria-hidden="true">Become a Vendor</span>
+                        <span className="font-bold px-2" aria-hidden="true">&bull;</span>
+                        <span className="px-4" aria-hidden="true">Become a Vendor</span>
+                        <span className="font-bold px-2" aria-hidden="true">&bull;</span>
+                        <span className="px-4" aria-hidden="true">Become a Vendor</span>
+                        <span className="font-bold px-2" aria-hidden="true">&bull;</span>
                     </div>
                 </Link>
             </div>
