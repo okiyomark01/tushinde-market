@@ -191,7 +191,7 @@ const HomePage: React.FC = () => {
                 </div>
                 <Link
                     to="/register"
-                    className="block bg-secondary hover:bg-secondary-hover text-white font-bold rounded-lg transition-colors w-full md:w-48 overflow-hidden flex-shrink-0"
+                    className="block bg-secondary hover:bg-secondary-hover text-white font-bold rounded-full transition-colors w-full md:w-48 overflow-hidden flex-shrink-0"
                     aria-label="Become a vendor, animated link"
                 >
                     <div className="flex whitespace-nowrap animate-marquee">
@@ -200,8 +200,16 @@ const HomePage: React.FC = () => {
                             <span className="font-bold px-2">&bull;</span>
                             <span className="px-4">Become a Vendor</span>
                             <span className="font-bold px-2">&bull;</span>
+                            <span className="px-4">Become a Vendor</span>
+                            <span className="font-bold px-2">&bull;</span>
+                            <span className="px-4">Become a Vendor</span>
+                            <span className="font-bold px-2">&bull;</span>
                         </div>
                         <div className="flex-shrink-0 flex items-center py-3" aria-hidden="true">
+                            <span className="px-4">Become a Vendor</span>
+                            <span className="font-bold px-2">&bull;</span>
+                            <span className="px-4">Become a Vendor</span>
+                            <span className="font-bold px-2">&bull;</span>
                             <span className="px-4">Become a Vendor</span>
                             <span className="font-bold px-2">&bull;</span>
                             <span className="px-4">Become a Vendor</span>
