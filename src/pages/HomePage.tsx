@@ -1,5 +1,5 @@
-
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import ProductCard from '../components/ProductCard';
 import { useData } from '../hooks/useData';
 import { OrderStatus } from '../types';
@@ -184,9 +184,27 @@ const HomePage: React.FC = () => {
 
     return (
         <div className="space-y-8 animate-fade-in">
-            <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
-                <h1 className="text-3xl font-bold text-dark-gray dark:text-white mb-2">Welcome to Tushinde Market</h1>
-                <p className="text-medium-gray dark:text-gray-300">Discover unique products from trusted vendors around the world.</p>
+            <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md flex flex-col sm:flex-row justify-between items-center gap-4">
+                <div>
+                    <h1 className="text-3xl font-bold text-dark-gray dark:text-white mb-2">Welcome to Tushinde Market</h1>
+                    <p className="text-medium-gray dark:text-gray-300">Discover unique products from trusted vendors around the world.</p>
+                </div>
+                <Link
+                    to="/register"
+                    className="block bg-secondary hover:bg-secondary-hover text-white font-bold rounded-lg transition-colors w-40 overflow-hidden flex-shrink-0"
+                    aria-label="Become a vendor, animated link"
+                >
+                    <div className="flex whitespace-nowrap">
+                        <div className="animate-marquee flex-shrink-0 flex items-center py-3">
+                            <span className="px-4">Become a Vendor</span>
+                            <span className="px-4">&bull;</span>
+                        </div>
+                        <div className="animate-marquee flex-shrink-0 flex items-center py-3" aria-hidden="true">
+                            <span className="px-4">Become a Vendor</span>
+                            <span className="px-4">&bull;</span>
+                        </div>
+                    </div>
+                </Link>
             </div>
 
             <MarqueeBanner />
