@@ -360,21 +360,53 @@ const Header: React.FC = () => {
                                     </button>
                                 )}
                                 {isUserMenuOpen && currentUser && (
-                                    <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-gray-700 rounded-md shadow-lg py-1 z-50 animate-fade-in">
-                                        <div className="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 border-b dark:border-gray-600">
-                                            Signed in as <br/> <strong className="font-medium dark:text-white">{currentUser.email}</strong>
+                                    <div className="absolute right-0 mt-2 w-56 origin-top-right bg-white dark:bg-gray-800 rounded-md shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none z-50 animate-fade-in divide-y divide-gray-100 dark:divide-gray-700">
+                                        <div className="px-4 py-3">
+                                            <div className="flex items-center gap-3">
+                                                <div className="flex-shrink-0 h-10 w-10 rounded-full bg-primary flex items-center justify-center text-white font-bold text-lg">
+                                                    {currentUser.name.charAt(0).toUpperCase()}
+                                                </div>
+                                                <div>
+                                                    <p className="text-sm font-medium text-dark-gray dark:text-white truncate">{currentUser.name}</p>
+                                                    <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{currentUser.email}</p>
+                                                </div>
+                                            </div>
                                         </div>
-                                        <NavLink to="/profile" onClick={()=> setUserMenuOpen(false)} className="flex items-center w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600">
-                                            <span className="mr-2">{React.cloneElement<React.SVGProps<SVGSVGElement>>(ICONS.user, { className: "h-5 w-5" })}</span> My Profile
-                                        </NavLink>
-                                        {(isAdmin || isVendor) && (
-                                            <NavLink to={isAdmin ? '/admin' : '/vendor'} onClick={()=> setUserMenuOpen(false)} className="block px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600">
-                                                Dashboard
+                                        <div className="py-1">
+                                            <NavLink
+                                                to="/profile"
+                                                onClick={()=> setUserMenuOpen(false)}
+                                                className="group flex items-center w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                                            >
+                        <span className="mr-3 text-gray-400 group-hover:text-gray-500 dark:group-hover:text-gray-300">
+                          {React.cloneElement<React.SVGProps<SVGSVGElement>>(ICONS.profile, { className: "h-5 w-5" })}
+                        </span>
+                                                My Profile
                                             </NavLink>
-                                        )}
-                                        <button onClick={handleLogout} className="flex items-center w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600">
-                                            {ICONS.logout} Logout
-                                        </button>
+                                            {(isAdmin || isVendor) && (
+                                                <NavLink
+                                                    to={isAdmin ? '/admin' : '/vendor'}
+                                                    onClick={()=> setUserMenuOpen(false)}
+                                                    className="group flex items-center w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                                                >
+                          <span className="mr-3 text-gray-400 group-hover:text-gray-500 dark:group-hover:text-gray-300">
+                            {React.cloneElement<React.SVGProps<SVGSVGElement>>(ICONS.dashboard, { className: "h-5 w-5" })}
+                          </span>
+                                                    Dashboard
+                                                </NavLink>
+                                            )}
+                                        </div>
+                                        <div className="py-1">
+                                            <button
+                                                onClick={handleLogout}
+                                                className="group flex items-center w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-red-50 dark:hover:bg-red-900/20 hover:text-red-600 dark:hover:text-red-400 transition-colors"
+                                            >
+                        <span className="mr-3 text-gray-400 group-hover:text-red-500 dark:group-hover:text-red-400">
+                            {React.cloneElement<React.SVGProps<SVGSVGElement>>(ICONS.logout, { className: "h-5 w-5" })}
+                        </span>
+                                                Logout
+                                            </button>
+                                        </div>
                                     </div>
                                 )}
                             </div>
